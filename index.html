@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Abisal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abisal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0f24">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  html,body{margin:0;height:100%;background:#0a0f24;overflow:hidden}
+  iframe{position:fixed;left:0;right:0;border:0;width:100%;
+    top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#0a0f24}
+  #falta{color:#f3efe4;font:16px -apple-system,sans-serif;padding:60px 24px;text-align:center}
+</style>
+</head>
+<body>
+<script>
+  // ⬇️ Pega aquí la URL de tu app (la que termina en /exec)
+  const URL_APP = 'https://script.google.com/macros/s/AKfycbyDiuNVJaKWxluq8GqhSSMkRRv5HCfVxNqiIL7C-zgTZboTAyng0YVVwEe2MJ_vIbFv/exec?authuser=0';
+  if (URL_APP.startsWith('https://script.google.com/')) {
+    const f = document.createElement('iframe');
+    f.src = URL_APP; f.allow = 'clipboard-write'; f.title = 'Abisal';
+    document.body.appendChild(f);
+  } else {
+    document.body.innerHTML = '<div id="falta">Falta pegar la URL de tu app en index.html</div>';
+  }
+</script>
+</body>
+</html>
