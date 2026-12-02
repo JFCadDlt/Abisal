@@ -36,13 +36,23 @@
       if (!sat) sat = conMuesca ? 47 : 20;
       if (!sab) sab = conMuesca ? 34 : 0;
     }
+    let clave = ''; try { clave = localStorage.getItem('abisal_clave') || ''; } catch (e) {}
     const f = document.createElement('iframe');
-    f.src = URL_APP + (URL_APP.includes('?') ? '&' : '?') + 'sat=' + sat + '&sab=' + sab;
+    f.src = URL_APP + (URL_APP.includes('?') ? '&' : '?') + 'sat=' + sat + '&sab=' + sab + (clave ? '&k=' + encodeURIComponent(clave) : '');
     f.allow = 'clipboard-write'; f.title = 'Abisal';
     document.body.appendChild(f);
     const ajusta = () => { const h = alto() + 'px'; f.style.height = h; document.documentElement.style.height = h; document.body.style.height = h; };
     ajusta(); addEventListener('resize', ajusta); addEventListener('orientationchange', () => setTimeout(ajusta, 300));
   }
+  // la app avisa cuando entras o cierras sesión, y aquí se recuerda la clave
+  addEventListener('message', e => {
+    const d = e.data; if (!d || !('abisalClave' in d)) return;
+    if (!/(^|\.)google\.com$|googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    try {
+      if (d.abisalClave && /^[A-Z]{4,16}$/.test(d.abisalClave)) localStorage.setItem('abisal_clave', d.abisalClave);
+      else localStorage.removeItem('abisal_clave');
+    } catch (_) {}
+  });
   addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(iniciar)));
 </script>
 </body>
