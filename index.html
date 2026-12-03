@@ -1137,7 +1137,7 @@ function frase(quien) {
 
 /* ── Globos de diálogo ── */
 let _globoT = [], _dialogoHasta = 0;
-function limpiarGlobos() { _globoT.forEach(clearTimeout); _globoT = []; document.querySelectorAll('.globo').forEach(g => g._fin ? g._fin(true) : g.remove()); document.querySelectorAll('.mon.habla').forEach(m => { m.classList.remove('habla'); m._habla = 0; }); }
+function limpiarGlobos() { _dialogoHasta = 0; _globoT.forEach(clearTimeout); _globoT = []; document.querySelectorAll('.globo').forEach(g => g._fin ? g._fin(true) : g.remove()); document.querySelectorAll('.mon.habla').forEach(m => { m.classList.remove('habla'); m._habla = 0; }); }
 function visible(el) { if (!el || !el.isConnected || document.body.classList.contains('monOculto')) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.bottom > 40 && r.top < innerHeight - 60)) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && getComputedStyle(el.closest('.monAsoma') || el).visibility !== 'hidden'; }
 function buscar(quien, cerca) {
   const sel = quien === 'rojo' ? '.mon:not(.mar)' : '.mon.mar';
@@ -1147,7 +1147,29 @@ function buscar(quien, cerca) {
   if (enGrupo && visible(enGrupo)) return enGrupo;
   return [...document.querySelectorAll(sel)].find(visible) || null;
 }
-function globo(quien, texto, ancla, ms) {
+/* ── Tú primero: los monstruos se callan cuando estás usando la app ── */
+let _actividad = 0, _tocoMon = 0;
+function actividad(e) {
+  const t = e && e.target;
+  if (t && t.closest && t.closest('.mon')) { _tocoMon = Date.now(); return; } /* tocar a un monstruo es hablar con él */
+  _actividad = Date.now();
+  if (document.querySelector('.globo') || Date.now() < _dialogoHasta) limpiarGlobos();
+}
+['pointerdown', 'wheel', 'keydown', 'focusin', 'touchmove'].forEach(ev => document.addEventListener(ev, actividad, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') limpiarGlobos(); });
+const usuarioOcupado = () => {
+  const a = document.activeElement, tag = a && a.tagName;
+  return !!document.querySelector('#sheetRoot.open') || document.body.classList.contains('noscroll') || !!document.querySelector('#app .lock')
+    || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ($('#toast') && $('#toast').classList.contains('show'));
+};
+/* desde: momento del suceso que provocó el comentario (p. ej. guardar un movimiento) */
+function puedeHablar(desde) {
+  if (usuarioOcupado()) return false;
+  if (desde) return _actividad <= desde + 600;
+  return _tocoMon >= _actividad || Date.now() - _actividad > 4500;
+}
+function globo(quien, texto, ancla, ms, desde) {
+  if (!puedeHablar(desde)) return 0;
   document.querySelectorAll('.globo').forEach(o => o._fin ? o._fin(true) : o.remove());
   const g = document.createElement('div');
   g.className = 'globo ' + quien + (ancla ? '' : ' suelto');
@@ -1280,7 +1302,8 @@ function monReacciona(p) {
   else if (p.tipo === 'gasto' && mto < 60) t = q === 'rojo' ? 'Una hormiguita más… las veo todas' : 'Pequeño, pero el mar lo nota';
   else if (p.tipo === 'transferencia') t = 'Las monedas cambiaron de cueva';
   else return;
-  setTimeout(() => { const el = buscar(q); if (p.tipo === 'ingreso') suena('moneda'); globo(q, t, el); brinca(el, true); }, 2900);
+  const desde = Date.now();
+  setTimeout(() => { const el = buscar(q); if (!el || !puedeHablar(desde)) return; if (p.tipo === 'ingreso') suena('moneda'); globo(q, t, el, 0, desde); brinca(el, true); }, 2900);
 }
 
 
@@ -1816,7 +1839,7 @@ function vAjustes() {
 /* ═══════════════ hojas (bottom sheets) ═══════════════ */
 let sheetGen = 0;
 function abrirSheet(html, cls = '') {
-  try { finPaseo(true); } catch (e) {}
+  try { finPaseo(true); limpiarGlobos(); } catch (e) {}
   const root = $('#sheetRoot'); const g = ++sheetGen;
   root.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet ${cls}"><div class="grab"></div>${html}</div>`;
   root.classList.add('open'); document.body.classList.add('noscroll');
@@ -1834,6 +1857,7 @@ function cerrarSheet() {
 }
 let toastT;
 function toast(msg, accion, fn) {
+  limpiarGlobos();
   const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${accion ? `<button id="tAct">${esc(accion)}</button>` : ''}`;
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), accion ? 5000 : 2600);
   if (accion) $('#tAct').onclick = () => { t.classList.remove('show'); fn(); };
