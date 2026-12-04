@@ -674,6 +674,30 @@ function saldos(hasta) {
   });
   return s;
 }
+/* tarjetas de saldos: con una cuenta filtrada, solo lo de esa cuenta */
+function kpisInicio(R) {
+  const c = S.fCuenta && cta(S.fCuenta);
+  if (c) {
+    const v = R.s[c.id] || 0, ver = `data-act="cuenta" data-id="${esc(c.id)}"`;
+    if (c.tipo === 'credito') {
+      const deuda = Math.max(0, -v), lim = num(c.limite), disp = Math.max(0, lim - deuda), uso = lim ? Math.min(100, Math.round(deuda / lim * 100)) : 0;
+      return `<div class="kpis">
+    <button class="kpi" ${ver}><small>💳 Crédito disponible</small><b>${fmt(disp)}</b></button>
+    <button class="kpi" ${ver}><small>🔻 Deuda</small><b style="color:${deuda > 0 ? 'var(--bad)' : 'inherit'}">${fmt(deuda)}</b></button>
+    ${lim ? `<button class="kpi wide" ${ver}><div><small>Uso de la línea · ${esc(c.nombre)}</small><b>${uso}%</b></div><small style="text-align:right">límite<br>${fmt(lim)}</small></button>` : ''}
+  </div>`;
+    }
+    const tipo = c.tipo === 'ahorro' || c.tipo === 'inversion' ? '🐷 Saldo' : '💵 Saldo disponible';
+    return `<div class="kpis"><button class="kpi wide" ${ver}><div><small>${tipo} · ${esc(c.nombre)}</small><b style="color:${v < 0 ? 'var(--bad)' : 'inherit'}">${fmt(v)}</b></div></button></div>`;
+  }
+  return `<div class="kpis">
+    <button class="kpi wide" data-act="tab" data-v="cuentas"><div><small>Flujo disponible total</small><b>${fmt(R.flujoDisp)}</b></div><small style="text-align:right">efectivo y débito<br>+ crédito disponible</small></button>
+    <button class="kpi" data-act="tab" data-v="cuentas"><small>💵 Efectivo y débito</small><b>${fmt(R.liq)}</b></button>
+    <button class="kpi" data-act="tab" data-v="cuentas"><small>💳 Crédito disponible</small><b>${fmt(R.disp)}</b></button>
+    <button class="kpi" data-act="tab" data-v="cuentas"><small>🔻 Deuda total</small><b style="color:${R.deuda > 0 ? 'var(--bad)' : 'inherit'}">${fmt(R.deuda)}</b></button>
+    <button class="kpi" data-act="tab" data-v="cuentas"><small>🐷 Ahorro e inversión</small><b>${fmt(R.ahorro)}</b></button>
+  </div>`;
+}
 function resumen() {
   const s = saldos(); let liq = 0, ahorro = 0, deuda = 0, disp = 0, lim = 0;
   S.cuentas.filter(c => c.activa).forEach(c => {
@@ -1576,13 +1600,7 @@ function vInicio() {
     <div class="hint">${t.ing ? `Has gastado el <b>${pct}%</b> de lo que ingresó${pct > 100 ? ' — estás gastando más de lo que entra' : ''}` : 'Aún no hay ingresos en este periodo'}</div>
   </div>
   ${pendientes ? `<button class="inbox" data-act="inbox"><span class="em">📥</span><div><b>${pendientes} movimiento${pendientes > 1 ? 's' : ''} por revisar</b><span>Registrados automáticamente · toca para confirmar</span></div></button>` : ''}
-  <div class="kpis">
-    <button class="kpi wide" data-act="tab" data-v="cuentas"><div><small>Flujo disponible total</small><b>${fmt(R.flujoDisp)}</b></div><small style="text-align:right">efectivo y débito<br>+ crédito disponible</small></button>
-    <button class="kpi" data-act="tab" data-v="cuentas"><small>💵 Efectivo y débito</small><b>${fmt(R.liq)}</b></button>
-    <button class="kpi" data-act="tab" data-v="cuentas"><small>💳 Crédito disponible</small><b>${fmt(R.disp)}</b></button>
-    <button class="kpi" data-act="tab" data-v="cuentas"><small>🔻 Deuda total</small><b style="color:${R.deuda > 0 ? 'var(--bad)' : 'inherit'}">${fmt(R.deuda)}</b></button>
-    <button class="kpi" data-act="tab" data-v="cuentas"><small>🐷 Ahorro e inversión</small><b>${fmt(R.ahorro)}</b></button>
-  </div>
+  ${kpisInicio(R)}
   ${cDonut()}${cBarras()}${cPresupuestos()}${cProximos()}
   <div class="card"><div class="cardhead"><h3>${S.fCat ? icoCat(S.fCat.key) + ' ' + esc(S.fCat.label) : 'Últimos movimientos'}</h3><button class="lnk" data-act="tab" data-v="movs">Ver todos</button></div>
     <div class="list">${agrupado(movsF(), 8)}</div></div>`;
