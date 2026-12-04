@@ -157,6 +157,7 @@ input,select{font:inherit;color:inherit}
 .lg.on{background:var(--card2)}
 .lg.dim{opacity:.5}
 .lg .em{font-size:20px;text-align:center;grid-row:1/3}
+.a small.nube{color:var(--accent)}
 .lg .pc{color:var(--text2);font-weight:500;font-size:12px;text-align:right;min-width:34px;font-variant-numeric:tabular-nums}
 .lg .nm{grid-column:2/3;grid-row:1;padding-right:56px;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lg .bar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden}
@@ -605,6 +606,7 @@ function setData(r) {
   S.config = r.config || {};
   ordenar();
   if (!r._deCache) guardarCache(r);
+  reaplicarCola();
 }
 function ordenar() { S.movs.sort((a, b) => a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : String(b.creado || '').localeCompare(String(a.creado || ''))); }
 const cta = id => S.cuentas.find(c => c.id === id);
@@ -630,6 +632,44 @@ function call(accion, p) {
 let pend = 0;
 function syncing(d) { pend += d; $('#sync').classList.toggle('on', pend > 0); }
 
+/* ═══════════════ sin conexión: cola de cambios guardada en el iPhone ═══════════════ */
+const COLA_K = 'abisal_cola';
+const NO_COLA = ['testNotif', 'telegramConectar', 'syncCal'];
+function leerCola() { try { return JSON.parse(localStorage.getItem(COLA_K) || '[]'); } catch (e) { return []; } }
+function guardarCola(c) { try { localStorage.setItem(COLA_K, JSON.stringify(c)); } catch (e) {} }
+const esSinRed = e => !navigator.onLine || /sin conexión|network|Failed to fetch|Load failed|NetworkError/i.test(String(e && e.message || e));
+/* ids que aún no llegan a Google (para marcarlos en pantalla) */
+function pendientesIds() { const s = new Set(); leerCola().forEach(i => { if (i.p && i.p.id) s.add(i.p.id); (i.p && i.p.lista || []).forEach(m => s.add(m.id)); }); return s; }
+/* después de recibir datos del servidor, vuelve a poner encima lo que sigue pendiente */
+function reaplicarCola() { leerCola().forEach(i => { try { localApply(i.accion, JSON.parse(JSON.stringify(i.p))); } catch (e) {} }); }
+let _subiendo = false;
+async function subirCola() {
+  if (_subiendo || !IS_GAS || !TOKEN) return;
+  let cola = leerCola(); if (!cola.length) return;
+  _subiendo = true; syncing(1); let ultimo = null, subidos = 0, auth = false;
+  try {
+    while (cola.length) {
+      const it = cola[0];
+      try { ultimo = await call(it.accion, it.p); subidos++; }
+      catch (e) {
+        if (esSinRed(e)) break;                       /* sigue sin internet: se intenta luego */
+        if (e.message === 'AUTH') { auth = true; mostrarLock('Tu clave cambió, vuelve a entrar'); break; }
+        toast('⚠️ Un cambio no se pudo subir: ' + e.message); /* error del servidor: se descarta para no trabar la cola */
+      }
+      cola = leerCola(); cola.shift(); guardarCola(cola);
+    }
+  } finally {
+    _subiendo = false; syncing(-1);
+    if (auth) return;
+    if (ultimo) { setData(ultimo); render(); }
+    else render();
+    if (subidos && !leerCola().length) toast(`☁️ ${subidos === 1 ? 'Se subió 1 cambio' : 'Se subieron ' + subidos + ' cambios'} que hiciste sin conexión`);
+  }
+}
+addEventListener('online', () => setTimeout(subirCola, 800));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(subirCola, 500); });
+setInterval(() => { if (leerCola().length && navigator.onLine) subirCola(); }, 30000);
+
 async function mutate(accion, p, opts = {}) {
   if (accion === 'saveMov' && !p.id) { p.id = uid('m'); p.creado = new Date().toISOString(); p._nuevo = true; }
   if (accion === 'saveCuenta' && !p.id) p.id = uid('c');
@@ -638,9 +678,15 @@ async function mutate(accion, p, opts = {}) {
   localApply(accion, p);
   render();
   if (!IS_GAS) { if (opts.demoMsg) toast(opts.demoMsg); return p; }
+  const encolar = () => { const c = leerCola(); c.push({ accion, p: JSON.parse(JSON.stringify(p)), t: Date.now() }); guardarCola(c); p.__ok = true; p.__cola = true; render(); };
+  /* si ya hay cambios esperando, este se forma detrás para respetar el orden */
+  if (!NO_COLA.includes(accion) && (leerCola().length || !navigator.onLine)) {
+    encolar(); toast('📴 Guardado en tu iPhone · se subirá al conectarte'); subirCola(); return p;
+  }
   syncing(1);
   try { const r = await call(accion, p); setData(r); render(); if (opts.okMsg) toast(opts.okMsg); p.__ok = true; }
   catch (e) {
+    if (!NO_COLA.includes(accion) && esSinRed(e)) { encolar(); toast('📴 Sin conexión · lo guardé en tu iPhone y se subirá solo'); return p; }
     Object.assign(S, JSON.parse(antes)); render(); // deshace en pantalla lo que no se guardó
     if (e.message === 'AUTH') { mostrarLock('Tu clave cambió, vuelve a entrar'); return p; }
     toast('⚠️ No se guardó: ' + (/network|NetworkError|Failed/i.test(e.message) ? 'sin conexión' : e.message));
@@ -852,21 +898,23 @@ function relSync() {
 function hSync() {
   return `<button class="syncpill ${refrescando ? 'busy' : ''}" data-act="refresh" aria-label="Refrescar datos">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
-    <span class="lastUp">${refrescando ? 'Actualizando…' : relSync()}</span></button>`;
+    <span class="lastUp">${refrescando ? 'Actualizando…' : leerCola().length ? `📴 ${leerCola().length} por subir` : relSync()}</span></button>`;
 }
 async function refrescar() {
   if (refrescando) return; refrescando = true; $$('.syncpill').forEach(b => { b.classList.add('busy'); b.querySelector('.lastUp').textContent = 'Actualizando…'; });
   try {
-    if (IS_GAS) { setData(await call('getAll')); } else { await new Promise(r => setTimeout(r, 700)); S.lastSync = new Date(); }
+    if (IS_GAS) { if (leerCola().length) { refrescando = false; await subirCola(); refrescando = true; } setData(await call('getAll')); } else { await new Promise(r => setTimeout(r, 700)); S.lastSync = new Date(); }
     refrescando = false; render(); toast('✓ Datos actualizados');
   } catch (e) { refrescando = false; render(); toast(e.message === 'AUTH' ? 'Vuelve a escribir tu clave' : '⚠️ No se pudo actualizar: ' + e.message); if (e.message === 'AUTH') mostrarLock(); }
 }
-setInterval(() => $$('.syncpill:not(.busy) .lastUp').forEach(el => { el.textContent = relSync(); }), 30000);
+setInterval(() => $$('.syncpill:not(.busy) .lastUp').forEach(el => { const n = leerCola().length; el.textContent = n ? `📴 ${n} por subir` : relSync(); }), 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { const n = new Date(); if (n.toDateString() !== now0.toDateString()) { const eraMesActual = S.per.modo === 'mes' && S.per.y === now0.getFullYear() && S.per.m === now0.getMonth(); now0 = n; if (eraMesActual) S.per = { modo: 'mes', y: n.getFullYear(), m: n.getMonth() }; if ($('#tabbar').style.display !== 'none') render(); } } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && IS_GAS && TOKEN && S.lastSync && Date.now() - S.lastSync > 60000) refrescar(); });
 
 /* ═══════════════ render ═══════════════ */
+let _pend = new Set();
 function render() {
+  _pend = IS_GAS ? pendientesIds() : new Set();
   $('#tabbar').style.display = '';
   $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === S.tab));
   const v = { inicio: vInicio, movs: vMovs, cuentas: vCuentas, ajustes: vAjustes }[S.tab]();
@@ -906,7 +954,7 @@ function mvRow(m) {
   return `<button class="mv" data-act="openMov" data-id="${esc(m.id)}">
     <div class="ic" style="background:color-mix(in srgb,${col} 18%,transparent)">${icoCat(m.categoria)}${!m.revisado ? '<span class="rev"></span>' : ''}</div>
     <div style="min-width:0"><div class="t">${esc(titulo)}</div><div class="s">${esc(sub)}</div></div>
-    <div class="a ${cls}">${txt}${!m.revisado ? '<small>por revisar</small>' : ''}</div></button>`;
+    <div class="a ${cls}">${txt}${_pend.has(m.id) ? '<small class="nube">⏳ por subir</small>' : !m.revisado ? '<small>por revisar</small>' : ''}</div></button>`;
 }
 function agrupado(L, limite) {
   if (!L.length) return `<div class="empty">${Math.random() < .5 ? monstruo() : marinero('barco')}Por aquí no hay nada… ni monedas</div>`;
@@ -2020,7 +2068,8 @@ async function guardarMov() {
   const r = await mutate('saveMov', p);
   if (IS_GAS && !r.__ok) return;
   if (nuevo) monReacciona(p);
-  if (nuevo) toast(`${F.tipo === 'ingreso' ? '↑' : F.tipo === 'gasto' ? '↓' : '⇄'} ${fmt(monto)} · ${p.categoria}`, 'Deshacer', () => mutate('delMov', { id: r.id }));
+  if (nuevo) toast(`${r.__cola ? '📴 ' : ''}${F.tipo === 'ingreso' ? '↑' : F.tipo === 'gasto' ? '↓' : '⇄'} ${fmt(monto)} · ${p.categoria}${r.__cola ? ' · se subirá al conectarte' : ''}`, 'Deshacer', () => mutate('delMov', { id: r.id }));
+  else if (r.__cola) toast('📴 Guardado en tu iPhone · se subirá al conectarte');
   else toast(p.aprender ? `Guardado · aprendí «${palabraClave(p.descripcion)}» → ${p.categoria}` : 'Guardado');
 }
 
@@ -2489,7 +2538,7 @@ const paramsURL = () => new Promise(res => {
   /* 1) abre al instante con lo último que viste  2) trae lo nuevo en segundo plano */
   const c = leerCache();
   if (c) { try { setData({ ...c.r, _deCache: true }); S.lastSync = new Date(c.t); render(); syncing(1); } catch (e) {} }
-  try { setData(await call('getAll')); render(); avisarPortada(TOKEN); }
+  try { setData(await call('getAll')); render(); avisarPortada(TOKEN); setTimeout(subirCola, 300); }
   catch (e) {
     if (c && e.message !== 'AUTH' && e.message !== 'SIN_SETUP') toast('Sin conexión · mostrando lo último guardado');
     else if (e.message === 'AUTH') { borrarCache(); try { localStorage.removeItem('mf_clave'); } catch (_) {} TOKEN = ''; avisarPortada(null); mostrarLock(); } else if (e.message === 'SIN_SETUP') mostrarLock('Falta ejecutar setup en Apps Script (paso 2 de la guía)'); else $('#app').innerHTML = `<div class="empty"><span class="em">⚠️</span>${esc(e.message)}<br><br><button class="btn primary" onclick="location.reload()">Reintentar</button></div>`; }
