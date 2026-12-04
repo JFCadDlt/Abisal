@@ -113,9 +113,9 @@ input,select{font:inherit;color:inherit}
 .big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:4px 0 14px}
 .big.pos{color:var(--in)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mini{background:var(--card2);border-radius:20px;padding:11px 13px}
-.mini small{display:flex;align-items:center;gap:6px;color:var(--text2);font-size:13px;font-weight:600}
-.mini b{display:block;font-size:20px;margin-top:2px}
+.mini{background:var(--card2);border-radius:20px;padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.mini small{display:block;color:var(--text2);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b{display:block;font-size:20px;margin-top:4px;white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .ratio{height:10px;border-radius:99px;background:var(--card2);margin:14px 0 7px;overflow:hidden}
 .ratio i{display:block;height:100%;border-radius:99px;transition:width .6s;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
@@ -153,14 +153,15 @@ input,select{font:inherit;color:inherit}
 .dcenter .v{font-size:25px;font-weight:800;letter-spacing:-.02em}
 .dcenter .p{font-size:12px;color:var(--text2)}
 .legend{margin-top:6px}
-.lg{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;width:100%;padding:9px 8px;border-radius:18px;text-align:left;transition:background .2s,opacity .2s}
+.lg{display:grid;grid-template-columns:30px minmax(0,1fr) 40px;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:6px;width:100%;padding:9px 8px;border-radius:18px;text-align:left;transition:background .2s,opacity .2s}
 .lg.on{background:var(--card2)}
 .lg.dim{opacity:.5}
-.lg .em{font-size:20px;text-align:center}
-.lg .nm{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg .bar{height:6px;border-radius:99px;background:var(--card2);margin-top:6px;overflow:hidden}
+.lg .em{font-size:20px;text-align:center;grid-row:1/3}
+.lg .pc{color:var(--text2);font-weight:500;font-size:12px;text-align:right;min-width:34px;font-variant-numeric:tabular-nums}
+.lg .nm{grid-column:2/3;grid-row:1;padding-right:56px;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .bar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden}
 .lg .bar i{display:block;height:100%;border-radius:99px}
-.lg .am{text-align:right;font-weight:700;font-size:15px}
+.lg .am{grid-column:2/4;grid-row:1;justify-self:end;text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lg .am small{display:block;color:var(--text2);font-weight:500;font-size:12px}
 .go{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;margin-top:10px;height:46px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accentText);font-weight:700;font-size:15px}
 .empty{text-align:center;color:var(--text2);padding:26px 10px;font-size:15px}
@@ -322,6 +323,7 @@ input,select{font:inherit;color:inherit}
 .cc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:84px;height:74px;border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 .6px var(--edge),inset 0 1px 0 var(--hl);font-size:11.5px;font-weight:600;text-align:center;padding:4px;line-height:1.15;transition:transform .15s,background .2s}
 .cc:active{transform:scale(.94)}
 .cc .em{font-size:24px}
+.cc .n{max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;letter-spacing:-.1px}
 .cc.on{background:color-mix(in srgb,var(--c,var(--accent)) 22%,var(--card));box-shadow:inset 0 0 0 2px var(--c,var(--accent)),inset 0 1px 0 var(--hl)}
 .ac{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:122px;padding:10px 14px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 .6px var(--edge),inset 0 1px 0 var(--hl);text-align:left}
 .ac b{font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -336,12 +338,18 @@ input[type=date].chip{border:0;outline:0;min-width:140px;font-size:15px}
 .form .fld{margin-bottom:12px}
 .form label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 6px 6px}
 .form select.inp{appearance:none;-webkit-appearance:none}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
 .sw button{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);border:3px solid transparent}
 .sw button.on{border-color:var(--text)}
-.tog{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:20px;padding:13px 16px;box-shadow:inset 0 0 0 .6px var(--edge),inset 0 1px 0 var(--hl);margin-bottom:10px;font-weight:600}
-.tog input{width:22px;height:22px;accent-color:var(--accent)}
+.emPropio{display:flex;align-items:center;gap:10px;margin-top:10px}
+.emPropio span{flex:none;width:46px;height:46px;border-radius:16px;background:var(--card2);display:grid;place-items:center;font-size:24px}
+.emPropio .inp{flex:1}
+.tog,.form label.tog{display:flex;margin:0 0 10px;font-size:15.5px;color:var(--text);justify-content:space-between;align-items:center;background:var(--card);border-radius:20px;padding:13px 16px;box-shadow:inset 0 0 0 .6px var(--edge),inset 0 1px 0 var(--hl);margin-bottom:10px;font-weight:600}
+.tog input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:51px;height:31px;margin:0 0 0 12px;border-radius:99px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer;transition:background .25s}
+.tog input::before{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#f3ead6;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.tog input:checked{background:var(--accent);box-shadow:none}
+.tog input:checked::before{transform:translateX(20px)}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--card2);border-radius:14px;padding:10px 12px;word-break:break-all;user-select:all;-webkit-user-select:all}
 .steps{padding-left:20px;margin:6px 0}
 .steps li{margin:6px 0;font-size:14.5px}
@@ -1638,8 +1646,8 @@ function cDonut() {
     <div class="donutWrap ${animar ? 'anim' : ''}">${donutSVG(items, total, sel, animar)}<div class="dcenter">${centro}</div></div>
     <div class="legend">${items.map(i => `<button class="lg ${sel ? (sel === i.key ? 'on' : 'dim') : ''}" data-act="slice" data-k="${esc(i.key)}">
       <span class="em">${i.icon}</span>
-      <div style="min-width:0"><div class="nm">${esc(i.label)}</div><div class="bar"><i style="width:${(i.value / items[0].value * 100).toFixed(1)}%;background:${i.color}"></i></div></div>
-      <div class="am">${fmt0(i.value)}<small>${Math.round(i.value / total * 100)}%</small></div></button>`).join('')}</div>
+      <div class="nm">${esc(i.label)}</div><div class="am">${fmt0(i.value)}</div>
+      <div class="bar"><i style="width:${(i.value / items[0].value * 100).toFixed(1)}%;background:${i.color}"></i></div><small class="pc">${Math.round(i.value / total * 100)}%</small></button>`).join('')}</div>
     ${sel && modo !== 'cuenta' ? `<button class="go" data-act="tab" data-v="movs">Ver movimientos de ${esc(it ? it.label : '')} →</button>` : ''}
     ${sel && modo === 'cuenta' ? `<button class="go" data-act="clearCuenta">Quitar filtro de cuenta ✕</button>` : ''}`
     : `<div class="empty"><span class="em">🍩</span>Sin ${titulo.toLowerCase()} en este periodo</div>`;
@@ -1810,7 +1818,7 @@ function tarjeta(c, s) {
       <div class="tcUsed"><small>Utilizado</small><b>${fmt(u)}</b></div></div>
     <div class="tcBody">
       <div class="meter"><i style="width:${Math.min(100, pc)}%;background:${col}"></i></div>
-      <div class="tcRow"><span>Disponible <b>${fmt(disp)}</b></span><span>Uso ${Math.round(pc)}% de ${fmt0(lim)}</span></div>
+      <div class="tcRow"><span>${disp < 0 ? `Excedida <b style="color:var(--bad)">${fmt(-disp)}</b>` : `Disponible <b>${fmt(disp)}</b>`}</span><span>Uso ${Math.round(pc)}% de ${fmt0(lim)}</span></div>
       ${cy ? `<div class="pills"><span class="pill">✂️ Corte ${fCorta(cy.prox)} · ${enDias(diasA(cy.prox))}</span><span class="pill ${nP <= 3 && pni > 0 ? 'urg' : ''}">💳 Pagar antes del ${fCorta(cy.pago)} · ${enDias(nP)}</span></div>` : '<p class="hint">Agrega día de corte y de pago para recibir recordatorios</p>'}
       ${msi.length ? `<p class="hint" style="margin:0 0 10px">📆 ${msi.length} compra${msi.length > 1 ? 's' : ''} a MSI · ${fmt(sum(msi, x => x.mensual))}/mes · pendiente ${fmt(sum(msi, x => x.pendiente))}</p>` : ''}
       <div class="tcPay"><div><small>${pni > 0 ? 'Para no generar intereses ≈' : 'Pago del corte'}</small><b>${pni > 0 ? fmt(pni) : '✓ Cubierto'}</b></div>
@@ -1840,7 +1848,7 @@ function vAjustes() {
   <div class="sectt">Notificaciones</div>
   <div class="card form">
     <div class="fld"><label>Correo para recordatorios</label><input class="inp" id="cfgEmail" type="email" value="${esc(cfg.email_avisos || '')}" placeholder="tu@correo.com"></div>
-    <div class="two"><div class="fld"><label>Avisar con días de anticipación</label><input class="inp" id="cfgDias" inputmode="numeric" value="${esc(cfg.dias_aviso || 3)}"></div>
+    <div class="two"><div class="fld"><label>Días de anticipación</label><input class="inp" id="cfgDias" inputmode="numeric" value="${esc(cfg.dias_aviso || 3)}"></div>
       <div class="fld"><label>Tema ntfy (push)</label><input class="inp" id="cfgNtfy" value="${esc(cfg.ntfy_topic || '')}" placeholder="opcional"></div></div>
     <div class="fld"><label>Token de ntfy (opcional)</label><input class="inp" id="cfgNtfyTok" value="${esc(cfg.ntfy_token || '')}" placeholder="tk_… de tu cuenta gratuita en ntfy.sh" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="fld"><label>Token del bot de Telegram (opcional)</label><input class="inp" id="cfgTgTok" value="${esc(cfg.telegram_token || '')}" placeholder="123456789:ABC… de @BotFather" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -1848,7 +1856,7 @@ function vAjustes() {
     <div class="fld"><label>Tu nombre</label><input class="inp" id="cfgNombre" value="${esc(cfg.nombre || '')}"></div>
     <button class="btn big primary" data-act="saveCfg">Guardar</button>
     ${cfg.telegram_token ? `<button class="btn big" data-act="tgConectar" style="margin-top:10px">🔗 Conectar Telegram</button>` : ''}
-    <div class="two"><button class="btn big" data-act="syncCal">📅 Sincronizar calendario</button><button class="btn big" data-act="testNotif">🔔 Probar aviso</button></div>
+    <div class="two"><button class="btn big" data-act="syncCal" style="font-size:14.5px;white-space:nowrap">📅 Calendario</button><button class="btn big" data-act="testNotif" style="font-size:14.5px;white-space:nowrap">🔔 Probar aviso</button></div>
     <p class="hint" style="margin-top:10px">Los cortes y fechas límite de tus tarjetas se crean en tu Google Calendar (calendario «Mis Finanzas») con alertas, que tu iPhone muestra como notificación. Además recibes un correo (y push con ntfy) los días de aviso. Los recordatorios salen cada mañana entre 8 y 9; los movimientos de los correos del banco se revisan cada 5 minutos.</p></div>
   <div class="sectt">Categorías y presupuestos</div>
   <div class="wrap"><div class="hint" style="padding-top:10px">Gastos</div>${catRows('gasto')}<div class="hint" style="padding-top:14px">Ingresos</div>${catRows('ingreso')}<div class="hint" style="padding-top:14px">Transferencias</div>${catRows('transferencia')}
@@ -1960,10 +1968,10 @@ function refrescarMov() {
   $('#fTipo').innerHTML = [['gasto', '↓ Gasto'], ['ingreso', '↑ Ingreso'], ['transferencia', '⇄ Transferir']].map(([v, l]) => `<button class="${v} ${t === v ? 'on' : ''}" data-act="fTipo" data-v="${v}">${l}</button>`).join('');
   const uso = usoCats(t);
   const cats = ordenCapt(S.cats.filter(c => c.tipo === t), c => uso[c.nombre] || 0, c => c.nombre);
-  $('#fCats').innerHTML = cats.map(c => `<button class="cc ${F.categoria === c.nombre ? 'on' : ''}" style="--c:${c.color}" data-act="fCat" data-v="${esc(c.nombre)}"><span class="em">${c.icono}</span>${esc(c.nombre)}</button>`).join('');
+  $('#fCats').innerHTML = cats.map(c => `<button class="cc ${F.categoria === c.nombre ? 'on' : ''}" style="--c:${c.color}" data-act="fCat" data-v="${esc(c.nombre)}"><span class="em">${c.icono}</span><span class="n">${esc(c.nombre)}</span></button>`).join('');
   const R = saldos(); const uc = usoCtas(t), ud = usoCtas('transferencia', 'cuenta_destino');
   const ctas = ordenCapt(S.cuentas.filter(c => c.activa || c.id === F.cuenta), c => uc[c.id] || 0, c => c.nombre);
-  const sub = c => c.tipo === 'credito' ? `Disp. ${fmt0(num(c.limite) + (R[c.id] || 0))}` : fmt0(R[c.id] || 0);
+  const sub = c => c.tipo === 'credito' ? (num(c.limite) + (R[c.id] || 0) < 0 ? `Excedida ${fmt0(-(num(c.limite) + (R[c.id] || 0)))}` : `Disp. ${fmt0(num(c.limite) + (R[c.id] || 0))}`) : fmt0(R[c.id] || 0);
   const chip = (c, sel, act) => `<button class="ac ${sel ? 'on' : ''}" style="--c:${c.color || GRIS}" data-act="${act}" data-v="${esc(c.id)}"><b><span class="dot" style="background:${c.color || GRIS}"></span>${esc(c.nombre)}</b><small>${sub(c)}</small></button>`;
   $('#fCtaLab').textContent = t === 'transferencia' ? 'Desde' : t === 'ingreso' ? '¿A qué cuenta entra?' : '¿Con qué pagaste?';
   $('#fCuentas').innerHTML = ctas.map(c => chip(c, c.id === F.cuenta, 'fCta')).join('');
@@ -2073,6 +2081,13 @@ function abrirCuenta(c) {
 }
 
 /* ── hoja: categoría ── */
+document.addEventListener('input', e => {
+  if (e.target.id !== 'kEm') return;
+  const v = e.target.value.trim(); if (!v) return;
+  let g = v; try { g = [...new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(v)].pop().segment; } catch (_) { g = [...v].slice(-2).join(''); }
+  e.target.value = g; window._K.icono = g; $('#kPrev').textContent = g;
+  $$('#kE button').forEach(b => b.classList.toggle('on', b.dataset.v === g));
+});
 function abrirCat(c) {
   const nuevo = !c;
   const K = c ? { ...c, _old: c.nombre } : { nombre: '', tipo: 'gasto', icono: '🏷️', color: PALETA[S.cats.length % 8], presupuesto: '' };
@@ -2082,7 +2097,8 @@ function abrirCat(c) {
     <div class="form">
       <div class="fld"><label>Nombre</label><input class="inp" id="kN" value="${esc(K.nombre)}"></div>
       <div class="fld"><label>Tipo</label><select class="inp" id="kT">${['gasto', 'ingreso', 'transferencia'].map(t => `<option ${K.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-      <div class="fld"><label>Ícono</label><div class="sw" id="kE">${EM.map(e => `<button style="font-size:20px;background:var(--card)" class="${K.icono === e ? 'on' : ''}" data-act="kIco" data-v="${e}">${e}</button>`).join('')}</div></div>
+      <div class="fld"><label>Ícono</label><div class="sw" id="kE">${EM.map(e => `<button style="font-size:20px;background:var(--card)" class="${K.icono === e ? 'on' : ''}" data-act="kIco" data-v="${e}">${e}</button>`).join('')}</div>
+        <div class="emPropio"><span id="kPrev">${K.icono}</span><input class="inp" id="kEm" placeholder="O escribe tu emoji aquí 😀" value="${EM.includes(K.icono) ? '' : esc(K.icono)}" autocomplete="off"></div></div>
       <div class="fld"><label>Color</label><div class="sw">${PALETA.map(p => `<button class="${K.color === p ? 'on' : ''}" style="background:${p}" data-act="kCol" data-v="${p}"></button>`).join('')}</div></div>
       <div class="fld"><label>Presupuesto mensual (opcional)</label><input class="inp" id="kP" inputmode="decimal" value="${esc(K.presupuesto)}" placeholder="Sin presupuesto"></div>
     </div>
@@ -2242,7 +2258,7 @@ const ACT = {
   transfDe: el => abrirMov(null, { tipo: 'transferencia', cuenta: el.dataset.id, cuenta_destino: '', categoria: '' }),
   cat: el => abrirCat(catDe(el.dataset.n)),
   newCat: () => abrirCat(),
-  kIco: el => { window._K.icono = el.dataset.v; $$('#kE button').forEach(b => b.classList.toggle('on', b === el)); },
+  kIco: el => { window._K.icono = el.dataset.v; $$('#kE button').forEach(b => b.classList.toggle('on', b === el)); const i = $('#kEm'); if (i) i.value = ''; const pv = $('#kPrev'); if (pv) pv.textContent = el.dataset.v; },
   kCol: el => { window._K.color = el.dataset.v; $$('.sw button[data-act=kCol]').forEach(b => b.classList.toggle('on', b === el)); },
   saveCat: () => {
     const K = window._K; K.nombre = $('#kN').value.trim(); K.tipo = $('#kT').value; K.presupuesto = $('#kP').value ? Math.abs(parseNum($('#kP').value)) : '';
