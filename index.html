@@ -321,6 +321,11 @@ input,select{font:inherit;color:inherit}
 .flab{display:block;font-size:13px;font-weight:700;color:var(--text2);margin:16px 6px 8px}
 .chipgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:8px;overflow-x:auto;margin:0 -18px;padding:4px 18px 8px;scrollbar-width:none}
 .chipgrid::-webkit-scrollbar{display:none}
+.msiN{display:flex;align-items:center;gap:10px;margin-top:10px}.msiN .inp{flex:1;max-width:180px}.msiN span{color:var(--text2);font-weight:600}
+.chipgrid.pocas{grid-auto-flow:row;grid-template-rows:none;overflow:visible;gap:8px}
+.chipgrid.pocas .cc{width:auto;height:58px;flex-direction:row;justify-content:flex-start;gap:10px;padding:0 14px;font-size:13.5px;text-align:left;border-radius:20px}
+.chipgrid.pocas .cc .em{font-size:22px;flex:none}
+.chipgrid.pocas .cc .n{-webkit-line-clamp:2}
 .cc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:84px;height:74px;border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 .6px var(--edge),inset 0 1px 0 var(--hl);font-size:11.5px;font-weight:600;text-align:center;padding:4px;line-height:1.15;transition:transform .15s,background .2s}
 .cc:active{transform:scale(.94)}
 .cc .em{font-size:24px}
@@ -973,7 +978,7 @@ const MON_BASE = '<path d="M76 66 C66 52 64 38 70 30 C80 38 86 50 86 60Z" fill="
 function monstruo(modo = '') {
   const dormido = modo === 'duerme';
   const cuerpo = dormido ? MON_BASE.replace('<path d="M74 128 C60 118 54 104 56 92" stroke="#c25a4c" stroke-width="10" fill="none" stroke-linecap="round"/>', '<path d="M74 132 C62 146 62 158 66 166" stroke="#c25a4c" stroke-width="10" fill="none" stroke-linecap="round"/>') : MON_BASE;
-  return `<span class="mon" data-act="mon" role="img" aria-label="Monstruito"><svg viewBox="44 24 112 164"><defs><filter id="monP" filterUnits="userSpaceOnUse" x="30" y="20" width="140" height="180"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs><g filter="url(#monP)">${cuerpo}${dormido ? '<path d="M82 83 q6 5 12 0 M106 83 q6 5 12 0" stroke="#3a1010" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M92 98 Q100 102 108 98" stroke="#3a1010" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M94 98.6 l1.4 3 l1.4 -2.6 M103.2 99 l1.4 2.6 l1.4 -3" fill="#f6ecd4"/>' : '<g class="ojos"><circle cx="88" cy="81" r="8" fill="#f2c050"/><circle cx="112" cy="81" r="8" fill="#f2c050"/><g class="pup"><ellipse cx="89" cy="82" rx="2" ry="6" fill="#1a0c0c"/><ellipse cx="113" cy="82" rx="2" ry="6" fill="#1a0c0c"/><circle cx="91.5" cy="78.5" r="1.5" fill="#fff"/><circle cx="115.5" cy="78.5" r="1.5" fill="#fff"/></g><ellipse class="lid" cx="88" cy="81" rx="9" ry="9" fill="#c25a4c"/><ellipse class="lid" cx="112" cy="81" rx="9" ry="9" fill="#c25a4c"/></g><path d="M79 70 Q86 64 95 69 M105 71 Q114 65 121 68" stroke="#4a1a14" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M83 95 Q100 114 117 95 Q100 101 83 95Z" fill="#2a0a0c"/><path d="M86 96.2 l2 4.6 l2 -4 M91 97.6 l1.6 3.4 l1.6 -3 M107 97.6 l1.6 3 l1.6 -3.4 M110 96.8 l2 4 l2 -4.6" fill="#f6ecd4"/><path d="M93 107 l1.6 -3.6 l1.6 3.8 M103.6 107.2 l1.6 -3.8 l1.6 3.4" fill="#f6ecd4"/>'}</g></svg></span>`;
+  return `<span class="mon" data-act="mon" role="img" aria-label="Monstruito"><svg viewBox="44 24 112 164"><defs><filter id="monP" filterUnits="userSpaceOnUse" x="30" y="20" width="140" height="180"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs><g filter="url(#monP)">${cuerpo}${dormido ? '<path d="M82 83 q6 5 12 0 M106 83 q6 5 12 0" stroke="#3a1010" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M92 98 Q100 102 108 98" stroke="#3a1010" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M94 98.6 l1.4 3 l1.4 -2.6 M103.2 99 l1.4 2.6 l1.4 -3" fill="#f6ecd4"/>' : '<g class="ojos"><circle cx="88" cy="81" r="8" fill="#f2c050"/><circle cx="112" cy="81" r="8" fill="#f2c050"/><g class="pup"><ellipse cx="89" cy="82" rx="2" ry="6" fill="#1a0c0c"/><ellipse cx="113" cy="82" rx="2" ry="6" fill="#1a0c0c"/><circle cx="91.5" cy="78.5" r="1.5" fill="#fff"/><circle cx="115.5" cy="78.5" r="1.5" fill="#fff"/></g><ellipse class="lid" cx="88" cy="81" rx="9" ry="9" fill="#c25a4c"/><ellipse class="lid" cx="112" cy="81" rx="9" ry="9" fill="#c25a4c"/></g><path d="M79 70 Q86 64 95 69 M105 71 Q114 65 121 68" stroke="#4a1a14" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M83 95 Q100 114 117 95 Q100 101 83 95Z" fill="#2a0a0c"/><path d="M86 96.2 l2 4.6 l2 -4 M91 97.6 l1.6 3.4 l1.6 -3 M107 97.6 l1.6 3 l1.6 -3.4 M110 96.8 l2 4 l2 -4.6" fill="#f6ecd4"/><path d="M93 107 l1.6 -3.6 l1.6 3.8 M103.6 107.2 l1.6 -3.8 l1.6 3.4" fill="#f6ecd4"/>'}</g></svg></span>`;
 }
 const monAsoma = (izq) => `<div class="monAsoma ${izq ? 'izq' : ''}">${monstruo()}</div>`;
 const FRASES_MON = ['Shh… yo cuido tus monedas 🪙', 'Aquí abajo todo está en orden 🌊', 'Ese café de ayer… lo vi 🔦', 'Nadie me ve, pero yo lo veo todo 🕯️', 'Te guardo un secreto: ahorra un poquito más 🗝️', 'Vivo entre tus cuentas desde hace tiempo 📜', 'No le digas a nadie que estoy aquí 🧭', 'Las deudas me dan cosquillas 🪝', 'Hoy encontré una moneda perdida 🐚'];
@@ -1078,7 +1083,7 @@ function marinero(acc = 'farol', modo = '') {
   const boca = dormido
     ? '<path d="M96 94 Q100 96 104 94" stroke="#122a28" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
     : '<path d="M92 92 Q100 102 108 92 Q100 95 92 92Z" fill="#3a1410"/><path d="M94 92.6 l1.3 3.4 l1.3 -3.2 M103.4 92.8 l1.3 3.2 l1.3 -3.4" fill="#efe4cc"/>';
-  return `<span class="mon mar" data-act="mar" data-acc="${dormido ? 'duerme' : acc}" role="img" aria-label="Marinero"><svg viewBox="40 36 120 156"><defs><filter id="marP" filterUnits="userSpaceOnUse" x="20" y="20" width="180" height="180"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs><g filter="url(#marP)">${MAR_PELO}${MAR_GORRO}${ojos}${boca}${MAR_CUERPO}<g class="${a.mano && !dormido ? 'mano' : ''}">${brazos}</g>${dormido ? '' : a.extra}</g></svg></span>`;
+  return `<span class="mon mar" data-act="mar" data-acc="${dormido ? 'duerme' : acc}" role="img" aria-label="Marinero"><svg viewBox="40 36 120 156"><defs><filter id="marP" filterUnits="userSpaceOnUse" x="20" y="20" width="180" height="180"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="1" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs><g filter="url(#marP)">${MAR_PELO}${MAR_GORRO}${ojos}${boca}${MAR_CUERPO}<g class="${a.mano && !dormido ? 'mano' : ''}">${brazos}</g>${dormido ? '' : a.extra}</g></svg></span>`;
 }
 const duoAsoma = (accMar, rojoIzq) => `<div class="monAsoma duo ${rojoIzq ? 'izq' : ''}">${monstruo()}${marinero(accMar)}</div>`;
 const duoJuntos = (accMar) => `<span class="duoJ">${monstruo()}${marinero(accMar)}</span>`;
@@ -1993,7 +1998,8 @@ function abrirMov(mov, preset) {
     <label class="flab">Categoría</label><div id="fCats" class="chipgrid"></div>
     <label class="flab" id="fCtaLab">Cuenta</label><div id="fCuentas" class="hscroll"></div>
     <div id="fDestW"><label class="flab">Hacia</label><div id="fDest" class="hscroll"></div></div>
-    <div id="fMsiW"><label class="flab">¿A meses sin intereses?</label><div id="fMsi" class="hscroll"></div></div>
+    <div id="fMsiW"><label class="flab">¿A meses sin intereses?</label><div id="fMsi" class="hscroll"></div>
+      <div id="fMsiN" class="msiN" style="display:none"><input class="inp" id="fMsiIn" type="number" inputmode="numeric" min="2" max="60" placeholder="¿Cuántos meses?"><span>meses</span></div></div>
     <label class="flab">Fecha</label><div id="fFecha" class="hscroll"></div>
     <label class="flab">Nota o comercio</label><input id="fDesc" class="inp" placeholder="Ej. Tacos con amigos" value="${esc(F.descripcion)}" autocomplete="off">
     <button class="btn big primary" data-act="saveMov">${!nuevo && !F.revisado ? '✓ Confirmar' : 'Guardar'}</button>
@@ -2016,7 +2022,15 @@ function refrescarMov() {
   $('#fTipo').innerHTML = [['gasto', '↓ Gasto'], ['ingreso', '↑ Ingreso'], ['transferencia', '⇄ Transferir']].map(([v, l]) => `<button class="${v} ${t === v ? 'on' : ''}" data-act="fTipo" data-v="${v}">${l}</button>`).join('');
   const uso = usoCats(t);
   const cats = ordenCapt(S.cats.filter(c => c.tipo === t), c => uso[c.nombre] || 0, c => c.nombre);
-  $('#fCats').innerHTML = cats.map(c => `<button class="cc ${F.categoria === c.nombre ? 'on' : ''}" style="--c:${c.color}" data-act="fCat" data-v="${esc(c.nombre)}"><span class="em">${c.icono}</span><span class="n">${esc(c.nombre)}</span></button>`).join('');
+  const gc = $('#fCats');
+  gc.innerHTML = cats.map(c => `<button class="cc ${F.categoria === c.nombre ? 'on' : ''}" style="--c:${c.color}" data-act="fCat" data-v="${esc(c.nombre)}"><span class="em">${c.icono}</span><span class="n">${esc(c.nombre)}</span></button>`).join('');
+  /* pocas categorías: se reparten en columnas que llenan el ancho (máx. 3 filas); muchas: carrusel de 2 filas */
+  const anchoG = (gc.clientWidth || gc.parentElement.clientWidth || 340) - 36, cols = Math.max(2, Math.min(5, Math.floor((anchoG + 8) / 140)));
+  const n = cats.length, pocas = n <= cols * 3;
+  let mejor = cols, costo = 1e9; /* columnas que dejan menos huecos: 4 → 2×2, 6 → 3×2 */
+  for (let c = cols; c >= 2; c--) { const filas = Math.ceil(n / c); if (filas > 3) break; const k = (filas * c - n) * 10 + filas; if (k < costo) { costo = k; mejor = c; } }
+  gc.classList.toggle('pocas', pocas);
+  gc.style.gridTemplateColumns = pocas ? `repeat(${Math.min(mejor, Math.max(2, n))}, minmax(0,1fr))` : '';
   const R = saldos(); const uc = usoCtas(t), ud = usoCtas('transferencia', 'cuenta_destino');
   const ctas = ordenCapt(S.cuentas.filter(c => c.activa || c.id === F.cuenta), c => uc[c.id] || 0, c => c.nombre);
   const sub = c => c.tipo === 'credito' ? (num(c.limite) + (R[c.id] || 0) < 0 ? `Excedida ${fmt0(-(num(c.limite) + (R[c.id] || 0)))}` : `Disp. ${fmt0(num(c.limite) + (R[c.id] || 0))}`) : fmt0(R[c.id] || 0);
@@ -2027,7 +2041,13 @@ function refrescarMov() {
   if (t === 'transferencia') $('#fDest').innerHTML = ordenCapt(ctas.filter(c => c.id !== F.cuenta), c => ud[c.id] || 0, c => c.nombre).map(c => chip(c, c.id === F.cuenta_destino, 'fDest')).join('');
   const msiOk = t === 'gasto' && esCredito(F.cuenta);
   $('#fMsiW').style.display = msiOk ? '' : 'none';
-  if (msiOk) $('#fMsi').innerHTML = ['', 3, 6, 9, 12, 18, 24].map(n => `<button class="chip ${String(F.msi || '') === String(n) ? 'on' : ''}" data-act="fMsi" data-v="${n}">${n ? n + ' meses' : 'No'}</button>`).join('');
+  if (msiOk) {
+    const PRE = ['', 3, 6, 9, 12, 18, 24], otro = F.msi !== '' && F.msi != null && !PRE.map(String).includes(String(F.msi)) || F._msiOtro;
+    $('#fMsi').innerHTML = PRE.map(n => `<button class="chip ${!otro && String(F.msi || '') === String(n) ? 'on' : ''}" data-act="fMsi" data-v="${n}">${n ? n + ' meses' : 'No'}</button>`).join('')
+      + `<button class="chip ${otro ? 'on' : ''}" data-act="fMsiOtro">✏️ Otro</button>`;
+    const w = $('#fMsiN'); w.style.display = otro ? '' : 'none';
+    if (otro && document.activeElement !== $('#fMsiIn')) $('#fMsiIn').value = F.msi || '';
+  }
   const ay = ds(new Date(Date.now() - 864e5));
   $('#fFecha').innerHTML = `<button class="chip ${F.fecha === hoy() ? 'on' : ''}" data-act="fFecha" data-v="${hoy()}">Hoy</button>
     <button class="chip ${F.fecha === ay ? 'on' : ''}" data-act="fFecha" data-v="${ay}">Ayer</button>
@@ -2131,6 +2151,7 @@ function abrirCuenta(c) {
 
 /* ── hoja: categoría ── */
 document.addEventListener('input', e => {
+  if (e.target.id === 'fMsiIn') { const n = Math.round(num(e.target.value)); F.msi = n >= 2 && n <= 60 ? String(n) : ''; F._msiOtro = true; refrescarMov(); return; }
   if (e.target.id !== 'kEm') return;
   const v = e.target.value.trim(); if (!v) return;
   let g = v; try { g = [...new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(v)].pop().segment; } catch (_) { g = [...v].slice(-2).join(''); }
@@ -2273,7 +2294,8 @@ const ACT = {
   fCat: el => { F.categoria = el.dataset.v; F._autoCat = false; refrescarMov(); },
   fCta: el => { F.cuenta = el.dataset.v; if (F.cuenta_destino === F.cuenta) F.cuenta_destino = ''; refrescarMov(); },
   fDest: el => { F.cuenta_destino = el.dataset.v; autoCatTransfer(); refrescarMov(); },
-  fMsi: el => { F.msi = el.dataset.v; refrescarMov(); },
+  fMsi: el => { F.msi = el.dataset.v; F._msiOtro = false; refrescarMov(); },
+  fMsiOtro: () => { F._msiOtro = true; F.msi = ''; refrescarMov(); setTimeout(() => $('#fMsiIn') && $('#fMsiIn').focus({ preventScroll: true }), 50); },
   fFecha: el => { F.fecha = el.dataset.v; refrescarMov(); },
   fSug: el => { F.monto = el.dataset.v; $('#fMonto').value = el.dataset.v; },
   fRec: el => { const m = S.movs.find(x => x.id === el.dataset.id); if (!m) return; Object.assign(F, { tipo: m.tipo, monto: m.monto, cuenta: m.cuenta, cuenta_destino: m.cuenta_destino || '', categoria: m.categoria, descripcion: m.descripcion }); $('#fMonto').value = m.monto; $('#fDesc').value = m.descripcion; refrescarMov(); },
@@ -2348,7 +2370,7 @@ const ACT = {
   mon: el => tocarMonstruo(el, 'rojo'),
   mar: el => tocarMonstruo(el, 'mar'),
   cfgSonido: el => { SON.nivel = el.dataset.v; try { localStorage.setItem('abisal_sonido', SON.nivel); } catch (e) {} render(); if (SON.nivel === 'si') { suena('moneda'); setTimeout(() => globo('mar', 'Ahora nos oyes', buscar('mar')), 300); } else toast('Los monstruos guardan silencio'); },
-  logout: () => { try { localStorage.removeItem('mf_clave'); localStorage.removeItem('abisal_clave'); } catch (e) {} borrarCache(); TOKEN = ''; avisarPortada(null); mostrarLock(); },
+  logout: () => { try { localStorage.removeItem('mf_clave'); localStorage.removeItem('abisal_clave'); } catch (e) {} borrarCache(); try { localStorage.removeItem('abisal_foto'); } catch (e) {} TOKEN = ''; avisarPortada(null); mostrarLock(); },
   export: () => {
     const L = S.tab === 'movs' ? listaMovs() : movsF();
     const filas = [['fecha', 'tipo', 'monto', 'cuenta', 'cuenta_destino', 'categoria', 'descripcion', 'msi']].concat(L.map(m => [m.fecha, m.tipo, m.monto, (cta(m.cuenta) || {}).nombre || '', (cta(m.cuenta_destino) || {}).nombre || '', m.categoria, m.descripcion, m.msi || '']));
