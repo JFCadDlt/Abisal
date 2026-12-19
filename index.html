@@ -1017,7 +1017,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* ═══════════════ render ═══════════════ */
 let _pend = new Set();
+let _tabPrevio = '';
 function render() {
+  if (_tabPrevio === 'faro' && S.tab !== 'faro') S.faro = { monto: '', fecha: '' }; /* al salir del Faro se limpia el simulador */
+  _tabPrevio = S.tab;
   _pend = IS_GAS ? pendientesIds() : new Set();
   $('#tabbar').style.display = '';
   $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === S.tab));
@@ -2010,7 +2013,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'faroMonto') { S.faro.monto = e.target.value.replace(/[^\d.]/g, ''); const r = $('#faroRes'); if (r) r.innerHTML = hSimRes(); }
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'faroFecha' && e.target.value) { S.faro.fecha = e.target.value; render(); }
+  if (e.target.id === 'faroFecha' && e.target.value) { S.faro.fecha = e.target.value; const y = scrollY; render(); scrollTo(0, y); }
 });
 
 function vInicio() {
@@ -2663,7 +2666,7 @@ const ACT = {
   close: () => cerrarSheet(),
   tab: el => { if (Date.now() < tbNoClick && el.classList.contains('tab')) return; cerrarSheet(); if (el.dataset.v === S.tab) return window.scrollTo({ top: 0, behavior: 'smooth' }); irTab(el.dataset.v); },
   newMov: () => abrirMov(),
-  faroF: el => { S.faro.fecha = el.dataset.v; const r = $('#faroRes'); $$('.fsFechas .chip').forEach(c => c.classList.toggle('on', c === el)); if (r) r.innerHTML = hSimRes(); },
+  faroF: el => { S.faro.fecha = el.dataset.v; const y = scrollY; render(); scrollTo(0, y); },
   faroVer: el => { S.faroVer = el.dataset.v; render(); },
   faroCat: el => { const k = el.dataset.k; S.fCat = { key: k, label: k, cats: [k] }; irTab('movs'); },
   faroRevisar: () => abrirInbox(),
