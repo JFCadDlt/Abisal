@@ -116,6 +116,7 @@ input,select{font:inherit;color:inherit}
 .mini{background:var(--card2);border-radius:20px;padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .mini small{display:block;color:var(--text2);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini b{display:block;font-size:20px;margin-top:4px;white-space:nowrap}
+.mini small .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .ratio{height:10px;border-radius:99px;background:var(--card2);margin:14px 0 7px;overflow:hidden}
 .ratio i{display:block;height:100%;border-radius:99px;transition:width .6s;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
@@ -396,6 +397,7 @@ input[type=date].chip{border:0;outline:0;min-width:140px;font-size:15px}
 .seg button.on{background:rgba(255,255,255,.18)!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--card:var(--solid);--glass:var(--solid);--glassStrong:var(--solid)}}
+.head.ini{display:block}.head.ini .subRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.head.ini .syncpill{margin:0}
 .head h1.saludo{font-size:25px;line-height:1.18;letter-spacing:-.3px;font-weight:750}
 
 /* el monstruito rojo */
@@ -421,7 +423,8 @@ input[type=date].chip{border:0;outline:0;min-width:140px;font-size:15px}
 
 
 /* ═══ El Faro ═══ */
-.tab{font-size:10px;letter-spacing:-.15px}
+.tab{font-size:10.5px;letter-spacing:-.1px;min-width:0;white-space:nowrap}
+.tab svg{width:23px;height:23px}
 .faroHero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 2px 14px}
 .faroHero small{color:var(--accentText);font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-size:12px}
 .faroHero h1{margin:2px 0 2px;font-size:28px;letter-spacing:-.02em;line-height:1.1}
@@ -439,7 +442,7 @@ input[type=date].chip{border:0;outline:0;min-width:140px;font-size:15px}
 .pil{background:var(--card2);border-radius:18px;padding:10px 12px;min-width:0}
 .pilT{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
 .pilB{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin:7px 0 5px;overflow:hidden}.pilB i{display:block;height:100%;border-radius:9px;transition:width 1s}
-.pil small{display:block;color:var(--text2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pil small{display:block;color:var(--text2);font-size:12px;line-height:1.3}
 .fsIco{font-size:26px}
 .fsIn{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:20px;padding:4px 16px;margin:6px 0 10px}
 .fsIn span{font-size:26px;font-weight:700;color:var(--text3)}
@@ -447,10 +450,11 @@ input[type=date].chip{border:0;outline:0;min-width:140px;font-size:15px}
 .fsFechas{display:flex;gap:8px;margin-bottom:12px}
 .fsFechas label{position:relative;overflow:hidden}
 .fsFechas input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%}
-.fsFila{display:grid;grid-template-columns:10px minmax(0,1fr) 54px;align-items:center;gap:10px;padding:12px;border-radius:20px;margin-bottom:8px;background:var(--card2);transition:transform .3s,opacity .3s}
+.fsFila{display:grid;grid-template-columns:minmax(0,1fr) 54px;align-items:center;gap:10px;padding:12px;border-radius:20px;margin-bottom:8px;background:var(--card2);transition:transform .3s,opacity .3s}
 .fsFila.top{background:linear-gradient(135deg,rgba(242,182,64,.22),rgba(242,182,64,.06));box-shadow:inset 0 0 0 1px rgba(242,182,64,.45)}
 .fsFila.off{opacity:.5}
-.fsFila .dot,.fcN .dot{width:10px;height:10px;border-radius:50%}
+.fsFila .dot,.fcN .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.fsFila .dot{margin-right:7px;vertical-align:1px}
 .fsInfo b{font-size:15px}.fsInfo small{display:block;color:var(--text2);font-size:12px;margin-top:4px}
 .fsInfo em{display:block;font-style:normal;font-size:12px;margin-top:2px;color:var(--text2)}
 .fsInfo em.mal{color:var(--bad)}.fsInfo em.ojo{color:var(--warn)}.fsInfo em.bien{color:var(--good)}
@@ -604,7 +608,7 @@ body.monOculto .mon{opacity:0;transform:translateY(18px) scale(.6);transition:op
 <div class="bgfx"></div><div class="topfade"></div>
 <div class="dock" id="tabbar" style="display:none"><nav class="tabbar"><span class="lens" id="lens"></span>
   <button class="tab" data-act="tab" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
-  <button class="tab" data-act="tab" data-v="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Movimientos</button>
+  <button class="tab" data-act="tab" data-v="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Historial</button>
 
   <button class="tab" data-act="tab" data-v="faro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7h4l1.5 14h-7z"/><path d="M9.5 7 12 3.5 14.5 7M9 12.5h6"/><path d="M3 5.5l4 1.5M3 10l4-1.2M21 5.5 17 7M21 10l-4-1.2"/></svg>Faro</button>
   <button class="tab" data-act="tab" data-v="cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>Cuentas</button>
@@ -1783,7 +1787,7 @@ function pulso(P) {
     control = { n: 'Rumbo', ico: '🧭', v: pct(ok, B.length), t: `${ok}/${B.length} presupuestos bien` };
   } else {
     const r = P.ingProm ? P.proy / P.ingProm : 1;
-    control = { n: 'Rumbo', ico: '🧭', v: clamp((1.15 - r) / .45 * 100), t: P.ingProm ? `gastarías ${Math.round(r * 100)}% de tu ingreso` : 'sin ingresos para comparar' };
+    control = { n: 'Rumbo', ico: '🧭', v: clamp((1.15 - r) / .45 * 100), t: P.ingProm ? `vas a gastar el ${Math.round(r * 100)}% de lo que entra` : 'sin ingresos para comparar' };
   }
   const pilares = [ahorro, cred, colchon, control];
   const total = Math.round(ahorro.v * .3 + cred.v * .25 + colchon.v * .25 + control.v * .2);
@@ -1821,8 +1825,7 @@ function hSimRes() {
   const filas = L.map((x, i) => {
     const top = x === mejor, nota = !x.alcanza ? `<em class="mal">${x.disp < 0 ? `Excedida por ${fmt0(-x.disp)}` : `No alcanza · disponible ${fmt0(x.disp)}`}</em>` : x.usoDesp > 70 ? `<em class="ojo">Quedaría al ${Math.round(x.usoDesp)}% de su línea</em>` : x.usoDesp > 30 ? `<em>Uso de línea: ${Math.round(x.usoDesp)}%</em>` : `<em class="bien">Uso de línea: ${Math.round(x.usoDesp)}%</em>`;
     return `<div class="fsFila ${top ? 'top' : ''} ${x.alcanza ? '' : 'off'}">
-      <span class="dot" style="background:${x.c.color || '#888'}"></span>
-      <div class="fsInfo"><b>${esc(x.c.nombre)}${top ? ' <span class="tag">⭐ mejor</span>' : ''}</b>
+      <div class="fsInfo"><b><span class="dot" style="background:${x.c.color || '#888'}"></span>${esc(x.c.nombre)}${top ? ' <span class="tag">⭐ mejor</span>' : ''}</b>
         <div class="fsBar"><i style="width:${clamp(x.dias / 60 * 100)}%"></i></div>
         <small>Pagas hasta el <b>${fLarga2(x.pago)}</b> · corte ${fLarga2(x.corte)}</small>${nota}</div>
       <div class="fsDias"><b>${x.dias}</b><small>días</small></div></div>`;
@@ -2016,7 +2019,7 @@ function vInicio() {
   const ratioCol = pct > 100 ? 'var(--bad)' : pct > 85 ? 'var(--warn)' : 'var(--good)';
   const pendientes = S.movs.filter(m => !m.revisado).length;
   const saludoTxt = saludo();
-  return `<div class="head"><div><div class="sub">${cap(fLarga(hoy()))}</div><h1 class="saludo">${saludoTxt}</h1></div>${hSync()}</div>
+  return `<div class="head ini"><div class="subRow"><div class="sub">${cap(fLarga(hoy()))}</div>${hSync()}</div><h1 class="saludo">${saludoTxt}</h1></div>
   ${hPeriodo()}${hFiltros()}
   ${duoAsoma('farol')}<div class="card hero">
     <div class="lbl">Flujo de efectivo · ${esc(r.label)}${S.fCuenta ? ' · ' + esc(cta(S.fCuenta).nombre) : ''}</div>
@@ -2258,7 +2261,7 @@ function tarjeta(c, s) {
 /* ── Ajustes ── */
 function vAjustes() {
   const cfg = S.config;
-  const catRows = t => S.cats.filter(c => c.tipo === t).map(c => `<button class="row" data-act="cat" data-n="${esc(c.nombre)}"><div class="l"><span class="em" style="background:color-mix(in srgb,${c.color} 20%,transparent)">${c.icono}</span><div class="t">${esc(c.nombre)}</div></div><div class="r hint">${num(c.presupuesto) ? 'Presupuesto ' + fmt0(c.presupuesto) : ''} ›</div></button>`).join('');
+  const catRows = t => S.cats.filter(c => c.tipo === t).map(c => `<button class="row" data-act="cat" data-n="${esc(c.nombre)}"><div class="l"><span class="em" style="background:color-mix(in srgb,${c.color} 20%,transparent)">${c.icono}</span><div><div class="t">${esc(c.nombre)}</div>${num(c.presupuesto) ? `<div class="s">Presupuesto ${fmt0(c.presupuesto)} al mes</div>` : ''}</div></div><div class="r hint">›</div></button>`).join('');
   return `<div class="head"><h1>Ajustes</h1></div>
   <div class="sectt">Registro automático</div>
   <div class="card"><h3>⚡ Que tus gastos se registren solos</h3><p class="cap">Apple Pay, SMS y correos del banco, Siri y pagos recurrentes.</p>
@@ -2542,7 +2545,7 @@ function abrirCuenta(c) {
     ${!nuevo ? `<div class="card"><div class="hint">${cr ? 'Deuda actual calculada' : 'Saldo actual calculado'}</div><div class="big" style="font-size:30px;margin:2px 0 10px">${fmt(cr ? Math.max(0, -actual) : actual)}</div>
       <div class="hint" style="margin-bottom:6px">¿No coincide con tu banco? Escribe el ${cr ? 'saldo deudor' : 'saldo'} real y lo ajusto.</div>
       <div style="display:flex;gap:8px"><input class="inp" id="ajReal" inputmode="decimal" placeholder="${cr ? 'Deuda real hoy' : 'Saldo real hoy'}"><button class="btn primary" data-act="ajustar" data-id="${esc(c.id)}">Ajustar</button></div>
-      <div class="two" style="margin-top:10px"><button class="btn" data-act="verMovsCta" data-id="${esc(c.id)}">Ver movimientos</button>${cr ? `<button class="btn" data-act="pagar" data-id="${esc(c.id)}">💳 Pagar</button>` : `<button class="btn" data-act="transfDe" data-id="${esc(c.id)}">⇄ Transferir</button>`}</div></div>` : ''}
+      <div class="two" style="margin-top:10px"><button class="btn" data-act="verMovsCta" data-id="${esc(c.id)}" style="white-space:nowrap;font-size:14.5px;padding:0 12px">📋 Movimientos</button>${cr ? `<button class="btn" data-act="pagar" data-id="${esc(c.id)}">💳 Pagar</button>` : `<button class="btn" data-act="transfDe" data-id="${esc(c.id)}">⇄ Transferir</button>`}</div></div>` : ''}
     <div class="form" id="ctaForm"></div>
     <button class="btn big primary" data-act="saveCuenta">Guardar</button>
     ${!nuevo ? `<button class="btn big danger" data-act="delCuenta" data-id="${esc(c.id)}" data-confirm="${S.movs.some(m => m.cuenta === c.id || m.cuenta_destino === c.id) ? 'Tiene movimientos: mejor desactívala. ¿Borrar de todos modos?' : '¿Seguro? Toca otra vez'}">Eliminar cuenta</button>` : ''}`, 'tall');
@@ -2566,7 +2569,7 @@ function abrirCat(c) {
   abrirSheet(`<div class="sh-head"><button class="hbtn" data-act="close" aria-label="Cancelar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${nuevo ? 'Nueva categoría' : 'Editar categoría'}</b><button class="hbtn ok" data-act="saveCat" aria-label="Guardar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
     <div class="form">
       <div class="fld"><label>Nombre</label><input class="inp" id="kN" value="${esc(K.nombre)}"></div>
-      <div class="fld"><label>Tipo</label><select class="inp" id="kT">${['gasto', 'ingreso', 'transferencia'].map(t => `<option ${K.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="fld"><label>Tipo</label><select class="inp" id="kT">${['gasto', 'ingreso', 'transferencia'].map(t => `<option value="${t}" ${K.tipo === t ? 'selected' : ''}>${cap(t)}</option>`).join('')}</select></div>
       <div class="fld"><label>Ícono</label><div class="sw" id="kE">${EM.map(e => `<button style="font-size:20px;background:var(--card)" class="${K.icono === e ? 'on' : ''}" data-act="kIco" data-v="${e}">${e}</button>`).join('')}</div>
         <div class="emPropio"><span id="kPrev">${K.icono}</span><input class="inp" id="kEm" placeholder="O escribe tu emoji aquí 😀" value="${EM.includes(K.icono) ? '' : esc(K.icono)}" autocomplete="off"></div></div>
       <div class="fld"><label>Color</label><div class="sw">${PALETA.map(p => `<button class="${K.color === p ? 'on' : ''}" style="background:${p}" data-act="kCol" data-v="${p}"></button>`).join('')}</div></div>
@@ -2586,7 +2589,7 @@ function abrirRecur(r) {
   abrirSheet(`<div class="sh-head"><button class="hbtn" data-act="close" aria-label="Cancelar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${nuevo ? 'Pago recurrente' : esc(X.nombre)}</b><button class="hbtn ok" data-act="saveRecur" aria-label="Guardar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
     <div class="form">
       <div class="fld"><label>Nombre</label><input class="inp" id="xN" value="${esc(X.nombre)}" placeholder="Renta, Netflix, Sueldo…"></div>
-      <div class="two"><div class="fld"><label>Tipo</label><select class="inp" id="xT">${['gasto', 'ingreso', 'transferencia'].map(t => `<option ${X.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="two"><div class="fld"><label>Tipo</label><select class="inp" id="xT">${['gasto', 'ingreso', 'transferencia'].map(t => `<option value="${t}" ${X.tipo === t ? 'selected' : ''}>${cap(t)}</option>`).join('')}</select></div>
         <div class="fld"><label>Monto</label><input class="inp" id="xM" inputmode="decimal" value="${esc(X.monto)}"></div></div>
       <div class="two"><div class="fld"><label>Cuenta</label><select class="inp" id="xC">${optC(X.cuenta)}</select></div>
         <div class="fld"><label>Día del mes</label><input class="inp" id="xD" inputmode="numeric" value="${esc(X.dia)}"></div></div>
