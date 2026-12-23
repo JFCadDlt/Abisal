@@ -423,6 +423,15 @@ input[type=date].chip{border:0;outline:0;min-width:140px;font-size:15px}
 
 
 
+
+.topeBox{display:block;width:100%;text-align:left;border:0;background:var(--card2);color:var(--text);border-radius:20px;padding:12px 14px;margin:4px 0 12px}
+.tbTop{display:flex;justify-content:space-between;align-items:baseline}.tbTop small{color:var(--text2);font-size:12.5px;font-weight:700}.tbTop b{font-size:20px;font-variant-numeric:tabular-nums}
+.tbBar{position:relative;height:10px;border-radius:9px;background:rgba(255,255,255,.08);margin:8px 0 6px}.tbBar i{display:block;height:100%;border-radius:9px;transition:width 1s}
+.tbBar em{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:var(--text);opacity:.55;transform:translateX(-1px)}
+.tbNums{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text2);font-variant-numeric:tabular-nums}.tbNums b{color:var(--text)}
+.topeBox p{margin:6px 0 0;font-size:12.5px;color:var(--text2);line-height:1.38}
+.topeVacio{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-radius:18px;background:rgba(242,182,64,.10);color:var(--text);font-size:13.5px;font-weight:600;padding:11px 14px;margin:4px 0 12px;text-align:left}
+.topeVacio span{color:var(--accentText);white-space:nowrap}
 /* donas de uso de tarjetas */
 .utGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:4px}
 .utGrid.uno{grid-template-columns:1fr}
@@ -674,6 +683,7 @@ const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number
 const hoy = () => ds(new Date());
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MESC = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = f => `${Number(f.slice(8, 10))} ${MESC[Number(f.slice(5, 7)) - 1]}`;
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const fCorta = s => { const d = pd(s); return `${d.getDate()} ${MESC[d.getMonth()]}`; };
@@ -1873,6 +1883,7 @@ function hSimRes() {
     for (let k = 1; k <= 10; k++) { const dd = new Date(d.getTime() + k * DIA_MS); evalTarjetas(monto, dd).filter(x => x.alcanza).slice(0, 1).forEach(x => { const gan = x.dias + k - mejor.dias - k; if (x.dias - mejor.dias >= 12 && (!best || x.dias > best.dias)) best = { ...x, k, dd }; }); }
     if (best) espera = `<div class="fsTip">⏳ Si puedes esperar <b>${best.k} ${best.k === 1 ? 'día' : 'días'}</b> (al ${fLarga2(best.dd)}), con <b>${esc(best.c.nombre)}</b> tendrías <b>${best.dias} días</b> para pagar en lugar de ${mejor.dias}.</div>`;
   }
+  const pasaTope = monto > 0 && topeTar() && mejor && gastoTarjetasMes(d.getFullYear(), d.getMonth(), { tipo: 'gasto', cuenta: mejor.c.id, monto, fecha: ds(d) }).total > topeTar();
   /* oportunidades: liberar línea abonando con tu efectivo y usar la tarjeta que más días da */
   let opor = '';
   if (monto > 0) {
@@ -1883,12 +1894,17 @@ function hSimRes() {
       const pni = pagoNoIntereses(x.c), cy = ciclo(x.c), corteAntes = pd(cy.prox) < d && pd(cy.prox) >= pd(hoy());
       ops.push(`<div class="fsOp"><b>💡 Libera ${esc(x.c.nombre)}</b><p>Abónale <b>${fmt0(falta)}</b> de tu efectivo o débito${pni >= falta ? ' (es dinero que de todos modos le debes antes del ' + fCorta(cy.pago) + ')' : ''}${corteAntes ? `, de preferencia después de su corte del ${fCorta(cy.prox)}` : ''}. Luego úsala el ${fLarga2(d)}: la compra entra en el corte del ${fLarga2(x.corte)} y la pagas hasta el <b>${fLarga2(x.pago)}</b> · <b>${x.dias} días</b>${mejor ? `, ${x.dias - mejor.dias} más que con ${esc(mejor.c.nombre)}` : ''}.</p><small>Algunos bancos tardan 1–2 días en liberar la línea: abona con anticipación.</small></div>`);
     });
-    if (mejor && liq >= monto) ops.push(`<div class="fsOp ok"><b>🪙 Tu efectivo trabaja más tiempo</b><p>Si pagas con ${esc(mejor.c.nombre)} en vez de débito o efectivo, tus ${fmt0(monto)} se quedan en tu cuenta <b>${mejor.dias} días más</b>. Solo liquida el total antes del ${fLarga2(mejor.pago)}.</p></div>`);
+    if (mejor && liq >= monto && !pasaTope) ops.push(`<div class="fsOp ok"><b>🪙 Tu efectivo trabaja más tiempo</b><p>Si pagas con ${esc(mejor.c.nombre)} en vez de débito o efectivo, tus ${fmt0(monto)} se quedan en tu cuenta <b>${mejor.dias} días más</b>. Solo liquida el total antes del ${fLarga2(mejor.pago)}.</p></div>`);
     opor = ops.join('');
   }
   const msi = monto >= 1500 && mejor ? `<div class="fsMsi"><span>Si te la ofrecen a meses sin intereses:</span>${[3, 6, 12].map(n => `<b>${n} × ${fmt0(monto / n)}</b>`).join('')}</div>` : '';
+  let topeTxt = '';
+  if (monto > 0 && topeTar() && mejor) {
+    const T = topeTar(), g = gastoTarjetasMes(d.getFullYear(), d.getMonth(), { tipo: 'gasto', cuenta: mejor.c.id, monto, fecha: ds(d) }).total, q = T - g;
+    topeTxt = `<div class="fsTip ${q < 0 ? 'warn' : ''}">🎯 Con esta compra llevarías <b>${fmt0(g)}</b> de tu tope de ${fmt0(T)} en ${MES[d.getMonth()]}${q < 0 ? `: te pasarías por <b>${fmt0(-q)}</b>. Considera pagarla con débito o dividirla a meses.` : ` (quedarían ${fmt0(q)}).`}</div>`;
+  }
   const R = resumen(), aviso = monto > 0 && monto > R.liq * .5 && mejor ? `<div class="fsTip warn">🌊 Esta compra equivale al ${Math.round(pct(monto, Math.max(1, R.liq)))}% de tu efectivo y débito. Asegúrate de tener ${fmt0(monto)} libres para el ${fLarga2(mejor.pago)}.</div>` : '';
-  return filas + espera + opor + msi + aviso;
+  return filas + espera + topeTxt + opor + msi + aviso;
 }
 function hSimulador() {
   const f = S.faro.fecha || hoy(), h = hoy(), man = ds(new Date(pd(h).getTime() + DIA_MS));
@@ -1959,6 +1975,16 @@ function senales(P) {
   const d30 = ds(new Date(h.getTime() - 30 * DIA_MS)), conDeb = S.movs.filter(x => x.tipo === 'gasto' && x.fecha >= d30 && (cta(x.cuenta) || {}).tipo !== 'credito' && num(x.monto) >= 200);
   const sana = credito().filter(tieneCiclo).map(c => ({ c, u: num(c.limite) ? pct(Math.max(0, -(R.s[c.id] || 0)), num(c.limite)) : 100, x: pagoSiCompro(c, h) })).filter(o => o.u < 50).sort((a, b) => b.x.dias - a.x.dias)[0];
   if (sana && conDeb.length >= 3 && sum(conDeb) >= 1500) add('idea', '🪙', 'Deja que tu dinero se quede más tiempo', `En 30 días pagaste ${fmt0(sum(conDeb))} con débito o efectivo. Con ${sana.c.nombre} (pagándola completa) ese dinero se habría quedado hasta ${sana.x.dias} días más en tu cuenta, sin costo.`);
+  /* 2d. tope mensual de tarjetas */
+  const ET = estadoTope();
+  if (ET) {
+    if (ET.p >= 1) add('alerta', '⛔', 'Rebasaste tu tope de tarjetas', `Llevas ${fmt0(ET.g)} este mes en tarjetas y tu tope es ${fmt0(ET.T)}. Lo que falta del mes, mejor en efectivo o débito.`, barra(ET.g, ET.T, 'Llevas', 'Tope'));
+    else if (ET.p >= .8 || ET.proy > ET.T * 1.02) add('aviso', '🎯', ET.p >= .8 ? `Vas en el ${Math.round(ET.p * 100)}% de tu tope` : 'Tu ritmo rebasaría el tope', `Te quedan ${fmt0(ET.queda)} para ${ET.dm - ET.dia + 1} días: ${fmt0(ET.porDia)} al día. A este ritmo cerrarías con ${fmt0(ET.proy)}.`, barra(ET.g, ET.T, 'Llevas', 'Tope'));
+    else if (ET.dia >= 10) add('logro', '🎯', 'Dentro de tu tope de tarjetas', `Llevas ${fmt0(ET.g)} de ${fmt0(ET.T)} y vas a buen ritmo. Te quedan ${fmt0(ET.queda)}.`);
+  } else {
+    const sg = sugerirTope(P);
+    if (sg) add('idea', '🎯', 'Ponle un tope a tus tarjetas', `Un límite mensual para todas tus tarjetas juntas evita sorpresas en los cortes. Con tus números, ${fmt0(sg.v)} sería razonable (${sg.por}).`, `<button class="fBtn" data-act="topeEditar">Definir tope</button>`);
+  }
   /* 3. ventana dorada de hoy */
   credito().filter(tieneCiclo).forEach(c => { const x = pagoSiCompro(c, h); if (x.dias >= 45) add('idea', '✨', `Ventana dorada con ${c.nombre}`, `Lo que compres hoy con ella lo pagas hasta el ${fLarga2(x.pago)}: ${x.dias} días sin intereses. Ideal para compras grandes.`); });
   /* 4. ritmo del mes */
@@ -2049,6 +2075,74 @@ document.addEventListener('change', e => {
   if (e.target.id === 'faroFecha' && e.target.value) { S.faro.fecha = e.target.value; const y = scrollY; render(); scrollTo(0, y); }
 });
 
+/* ── Tope mensual de gasto con tarjetas de crédito (suma de todas) ── */
+const topeTar = () => num(S.config && S.config.tope_tarjetas);
+/* compras normales del mes + la mensualidad de lo que va a meses sin intereses */
+function gastoTarjetasMes(y, m, extra) {
+  const cred = new Set(S.cuentas.filter(c => c.tipo === 'credito').map(c => c.id)), idx = y * 12 + m, ym = `${y}-${String(m + 1).padStart(2, '0')}`;
+  const por = {}, lista = []; let total = 0;
+  S.movs.concat(extra ? [extra] : []).forEach(x => {
+    if (x.tipo !== 'gasto' || !cred.has(x.cuenta)) return;
+    const n = Math.round(num(x.msi)), v = num(x.monto), f = String(x.fecha); let a = 0;
+    if (n >= 2) { const k = idx - (num(f.slice(0, 4)) * 12 + num(f.slice(5, 7)) - 1); if (k >= 0 && k < n) a = v / n; }
+    else if (f.startsWith(ym)) a = v;
+    if (a) { total += a; por[x.cuenta] = (por[x.cuenta] || 0) + a; lista.push({ k: (f.startsWith(ym) ? f.slice(0, 10) : ym + '-00') + (x.creado || ''), a }); }
+  });
+  return { total, por, lista };
+}
+function estadoTope() {
+  const T = topeTar(); if (!T) return null;
+  const h = pd(hoy()), y = h.getFullYear(), m = h.getMonth(), dia = h.getDate(), dm = new Date(y, m + 1, 0).getDate();
+  const g = gastoTarjetasMes(y, m), p = g.total / T, proy = g.total / dia * dm;
+  /* compras hechas cuando ya ibas por encima del tope */
+  let acc = 0, fuera = 0, fueraM = 0; g.lista.sort((a, b) => a.k < b.k ? -1 : 1).forEach(c => { if (acc >= T) { fuera++; fueraM += c.a; } acc += c.a; });
+  return { T, g: g.total, por: g.por, p, fuera, fueraM, queda: T - g.total, proy, porDia: Math.max(0, T - g.total) / Math.max(1, dm - dia + 1), dia, dm };
+}
+/* de sueldo a sueldo: periodo que contiene hoy (mismo cálculo que el servidor) */
+const diasSueldo = () => String((S.config || {}).dias_sueldo == null ? '15,30' : S.config.dias_sueldo).split(/[^\d]+/).map(Number).filter(d => d >= 1 && d <= 31).sort((a, b) => a - b).filter((d, i, a) => a.indexOf(d) === i);
+const sumaDias = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function periodoSueldo(h = hoy()) {
+  const dias = diasSueldo(); if (!dias.length) return null;
+  const [y, m] = h.split('-').map(Number), L = [];
+  for (let k = -2; k <= 2; k++) {
+    const d0 = new Date(Date.UTC(y, m - 1 + k, 1)), yy = d0.getUTCFullYear(), mm = d0.getUTCMonth(), ult = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+    dias.forEach(d => { const f = `${yy}-${String(mm + 1).padStart(2, '0')}-${String(Math.min(d, ult)).padStart(2, '0')}`; if (!L.includes(f)) L.push(f); });
+  }
+  L.sort();
+  let ini = L.filter(f => f <= h).pop(), prox = L.find(f => f > h);
+  const sueldos = S.movs.filter(x => x.tipo === 'ingreso' && /sueldo|n[oó]mina|salario|quincena/i.test(`${x.categoria || ''} ${x.descripcion || ''}`)).map(x => String(x.fecha).slice(0, 10));
+  const adel = sueldos.filter(f => f > ini && f >= sumaDias(prox, -4) && f <= h).sort()[0];
+  if (adel) { ini = adel; prox = L.find(f => f > prox); }
+  else { const ant = sueldos.filter(f => f < ini && f >= sumaDias(ini, -4)).sort()[0]; if (ant) ini = ant; }
+  return { ini, prox };
+}
+/* cuánto llevas este mes en una categoría con presupuesto */
+function estadoPresupuesto(nombre, fecha) {
+  const c = S.cats.find(k => k.tipo === 'gasto' && k.nombre === nombre && num(k.presupuesto) > 0); if (!c) return null;
+  const ym = String(fecha || hoy()).slice(0, 7); if (ym !== hoy().slice(0, 7)) return null;
+  const P = num(c.presupuesto), g = sum(S.movs.filter(m => m.tipo === 'gasto' && m.categoria === nombre && String(m.fecha).startsWith(ym)));
+  return { nombre, ico: c.icono || '🏷️', P, g, p: g / P };
+}
+/* tope sugerido: el menor entre tu gasto típico en tarjetas y el 30% de lo que entra */
+function sugerirTope(P) {
+  const hist = P.prev.map(p => gastoTarjetasMes(p.y, p.m).total).filter(v => v > 0), prom = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : 0;
+  const lim = P.ingProm * .3, red = v => Math.max(500, Math.round(v / 500) * 500);
+  if (!prom && !lim) return null;
+  if (lim && (!prom || lim < prom)) return { v: red(lim), por: '30% de lo que te entra' };
+  return { v: red(prom * .9), por: 'un 10% menos que tu promedio' };
+}
+function hTope() {
+  const E = estadoTope();
+  if (!E) return `<button class="topeVacio" data-act="topeEditar">🎯 Ponte un tope mensual para tus tarjetas <span>Definir ›</span></button>`;
+  const col = E.p >= 1 ? 'var(--bad)' : E.p >= .8 || E.proy > E.T ? 'var(--warn)' : 'var(--good)', ritmo = E.dia / E.dm * 100;
+  const frase = E.p >= 1 ? `Rebasaste tu tope por ${fmt0(-E.queda)}.${E.fuera ? ` Llevas ${E.fuera} compra${E.fuera === 1 ? '' : 's'} fuera de tope (${fmt0(E.fueraM)}).` : ''} Lo que sigue, mejor en efectivo o débito.`
+    : E.proy > E.T * 1.02 ? `A este ritmo cerrarías el mes con ${fmt0(E.proy)}. Para no pasarte: ${fmt0(E.porDia)} al día.`
+    : `Vas bien: te quedan ${fmt0(E.queda)} (${fmt0(E.porDia)} al día hasta fin de mes).`;
+  return `<button class="topeBox" data-act="topeEditar"><div class="tbTop"><small>🎯 Tope mensual en tarjetas</small><b style="color:${col}">${Math.round(E.p * 100)}%</b></div>
+    <div class="tbBar"><i style="width:${Math.min(100, E.p * 100).toFixed(1)}%;background:${col}"></i><em style="left:${ritmo.toFixed(1)}%" title="Hoy"></em></div>
+    <div class="tbNums"><span><b>${fmt0(E.g)}</b> de ${fmt0(E.T)}</span><span>${E.queda >= 0 ? `quedan ${fmt0(E.queda)}` : `excedido ${fmt0(-E.queda)}`}</span></div>
+    <p>${frase}</p></button>`;
+}
 /* ── Inicio: uso de cada tarjeta de crédito en donas ── */
 function cUsoTarjetas() {
   const R = resumen(), L = S.cuentas.filter(c => c.activa && c.tipo === 'credito' && num(c.limite) > 0);
@@ -2067,7 +2161,7 @@ function cUsoTarjetas() {
       <small>${ex ? `<span style="color:var(--bad)">Excedida ${fmt0(deuda - lim)}</span>` : `Disp. ${fmt0(lim - deuda)}`}</small></button>`;
   };
   return `<div class="card"><div class="cardhead"><div><h3>Uso de tus tarjetas</h3><p class="cap" style="margin:0">Cuánto de cada línea de crédito estás usando · lo sano es menos de 30%</p></div></div>
-    <div class="utGrid ${L.length === 1 ? 'uno' : ''}">${L.map(dona).join('')}</div></div>`;
+    ${hTope()}<div class="utGrid ${L.length === 1 ? 'uno' : ''}">${L.map(dona).join('')}</div></div>`;
 }
 
 /* ── Faro: tablero del mar que viene (efectivo de los próximos 30 días) ── */
@@ -2404,6 +2498,13 @@ function vAjustes() {
   <div class="card"><h3>⭐ Al capturar un movimiento</h3><p class="cap">Cómo se ordenan las categorías y cuentas.</p>
     <div class="seg" style="margin-top:12px">${[['uso', 'Más usadas'], ['alfa', 'A → Z'], ['hoja', 'Original']].map(([v, l]) => `<button class="${ordenCaptura() === v ? 'on' : ''}" data-act="cfgOrden" data-v="${v}">${l}</button>`).join('')}</div>
     <p class="hint" style="margin-top:8px">«Más usadas» aprende de lo que registras; lo de los últimos 30 días pesa más.</p></div>
+  <div class="card"><h3>🎯 Tope de tarjetas</h3><p class="cap">Lo máximo que quieres gastar al mes sumando todas tus tarjetas de crédito. Las compras a meses cuentan solo su mensualidad.</p>
+    <div class="fsIn" style="margin:8px 0 10px"><span>$</span><input id="cfgTope" inputmode="decimal" placeholder="Sin tope" value="${esc(cfg.tope_tarjetas || '')}" style="font-size:26px;height:50px"></div>
+    <button class="btn big primary" data-act="topeGuardar">Guardar tope</button>
+    <p class="hint" style="margin-top:8px">Te aviso al llegar al 80% y al 100%. Déjalo vacío para quitarlo.</p>
+    <div class="fld" style="margin:14px 0 0"><label>Ya rebasado el tope, avisarme</label>
+      <div class="seg">${[['si', 'De cada compra'], ['no', 'Solo una vez']].map(([v, l]) => `<button class="${(cfg.tope_cada_compra || 'si') === v ? 'on' : ''}" data-act="topeCada" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <p class="hint" style="margin-top:8px">«De cada compra» te manda por Telegram y correo cada compra con tarjeta que hagas ya pasado el tope, con cuánto llevas y por cuánto te pasaste.</p></div>
   <div class="card"><h3>Sonidos de los monstruos</h3><p class="cap">Murmullos, monedas y ronquidos del abismo.</p>
     <div class="seg" style="margin-top:12px">${[['si', 'Encendidos'], ['no', 'Apagados']].map(([v, l]) => `<button class="${SON.nivel === v ? 'on' : ''}" data-act="cfgSonido" data-v="${v}">${l}</button>`).join('')}</div>
     <p class="hint" style="margin-top:8px">Si tu iPhone está en modo silencio, no suenan.</p></div>
@@ -2426,6 +2527,15 @@ function vAjustes() {
   <div class="sectt">Categorías y presupuestos</div>
   <div class="wrap"><div class="hint" style="padding-top:10px">Gastos</div>${catRows('gasto')}<div class="hint" style="padding-top:14px">Ingresos</div>${catRows('ingreso')}<div class="hint" style="padding-top:14px">Transferencias</div>${catRows('transferencia')}
     <button class="row lnk" data-act="newCat">＋ Nueva categoría</button></div>
+  <div class="card"><h3>🔔 Avisos al comprar</h3><p class="cap">Te llegan por Telegram y correo con la compra y cómo vas.</p>
+    <div class="fld" style="margin:14px 0 0"><label>💼 Días en que recibes sueldo</label>
+      <div style="display:flex;gap:8px"><input class="inp" id="cfgSueldo" inputmode="numeric" placeholder="Ej. 15, 30 · vacío = por mes" value="${esc(diasSueldo().join(', '))}" style="flex:1"><button class="btn" data-act="sueldoGuardar" style="flex:none;padding:0 16px">Guardar</button></div></div>
+    <p class="hint" style="margin-top:6px">${(() => { const P = periodoSueldo(); return P ? `Lo que entra y sale se mide de sueldo a sueldo. Ahora vas del ${fechaCorta(P.ini)} al ${fechaCorta(sumaDias(P.prox, -1))}.` : 'Lo que entra y sale se mide por mes calendario.'; })()}</p>
+    <div class="fld" style="margin:14px 0 0"><label>🔻 Si ya gastaste más de lo que te entró</label>
+      <div class="seg">${[['si', 'Cada compra'], ['una', 'Una vez'], ['no', 'Nunca']].map(([v, l]) => `<button class="${(cfg.flujo_cada_compra || 'si') === v ? 'on' : ''}" data-act="flujoCada" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <div class="fld" style="margin:14px 0 0"><label>🎯 Presupuesto de una categoría ya rebasado</label>
+      <div class="seg">${[['si', 'Cada compra'], ['no', 'Una vez']].map(([v, l]) => `<button class="${(cfg.presup_cada_compra || 'si') === v ? 'on' : ''}" data-act="presupCada" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <p class="hint" style="margin-top:8px">Del presupuesto también te aviso una vez al llegar al 80%. Para ponerle presupuesto a una categoría, tócala arriba.</p></div>
   <div class="sectt">Datos</div>
   <div class="wrap">
     <button class="row" data-act="export"><span class="t">⤓ Exportar movimientos (CSV)</span><span class="r hint">›</span></button>
@@ -2600,6 +2710,21 @@ async function guardarMov() {
   const r = await mutate('saveMov', p);
   if (IS_GAS && !r.__ok) return;
   if (nuevo) monReacciona(p);
+  if (nuevo && F.tipo === 'gasto') setTimeout(() => {
+    const msgs = [], E = (cta(p.cuenta) || {}).tipo === 'credito' && topeTar() ? estadoTope() : null, B = estadoPresupuesto(p.categoria, p.fecha);
+    if (B && B.p >= 1) msgs.push(`${B.ico} ${B.nombre}: te pasaste del presupuesto por ${fmt0(B.g - B.P)}`);
+    else if (B && B.p >= .8) msgs.push(`${B.ico} ${B.nombre}: llevas ${Math.round(B.p * 100)}% del presupuesto · quedan ${fmt0(B.P - B.g)}`);
+    const PS = periodoSueldo(), ini = PS ? PS.ini : hoy().slice(0, 8) + '01', fM = String(p.fecha || hoy()).slice(0, 10);
+    if (fM >= ini && fM <= hoy() && ((S.config || {}).flujo_cada_compra || 'si') !== 'no') {
+      const enP = t => sum(S.movs.filter(m => m.tipo === t && String(m.fecha).slice(0, 10) >= ini && String(m.fecha).slice(0, 10) <= hoy())), I = enP('ingreso'), G = enP('gasto');
+      if (G > I) msgs.push(`🔻 ${PS ? 'Quincena' : 'Mes'} en rojo: llevas ${fmt0(G)} gastado y te entraron ${fmt0(I)} · vas ${fmt0(G - I)} abajo`);
+    }
+    if (E && E.p >= 1) msgs.push(`⛔ Fuera de tope: llevas ${fmt0(E.g)} de ${fmt0(E.T)} · te pasaste por ${fmt0(-E.queda)}`);
+    else if (E && E.p >= .8) msgs.push(`⚠️ Llevas ${Math.round(E.p * 100)}% de tu tope de tarjetas · quedan ${fmt0(E.queda)}`);
+    if (!msgs.length) return;
+    toast(msgs.join(' · '));
+    if ((B && B.p >= 1) || (E && E.p >= 1) || msgs.some(x => x.startsWith('🔻'))) try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {}
+  }, 2600);
   if (nuevo) toast(`${r.__cola ? '📴 ' : ''}${F.tipo === 'ingreso' ? '↑' : F.tipo === 'gasto' ? '↓' : '⇄'} ${fmt(monto)} · ${p.categoria}${r.__cola ? ' · se subirá al conectarte' : ''}`, 'Deshacer', () => mutate('delMov', { id: r.id }));
   else if (r.__cola) toast('📴 Guardado en tu iPhone · se subirá al conectarte');
   else toast(p.aprender ? `Guardado · aprendí «${palabraClave(p.descripcion)}» → ${p.categoria}` : 'Guardado');
@@ -2798,6 +2923,22 @@ const ACT = {
   newMov: () => abrirMov(),
   faroF: el => { S.faro.fecha = el.dataset.v; const y = scrollY; render(); scrollTo(0, y); },
   faroVer: el => { S.faroVer = el.dataset.v; render(); },
+  topeGuardar: () => { const v = Math.round(num(($('#cfgTope').value || '').replace(/[^\d.]/g, ''))); if ($('#sheetRoot.open')) cerrarSheet(); mutate('saveConfig', { tope_tarjetas: v > 0 ? v : '' }, { okMsg: v > 0 ? `🎯 Tope de ${fmt0(v)} al mes en tarjetas` : 'Tope quitado' }); },
+  topeEditar: () => {
+    const T = topeTar(), P = panorama(), sug = sugerirTope(P);
+    abrirSheet(`<h2>Tope de tarjetas</h2>
+      <p class="cap">¿Cuánto es lo máximo que quieres gastar al mes con todas tus tarjetas de crédito juntas?</p>
+      <div class="fsIn"><span>$</span><input id="cfgTope" inputmode="decimal" placeholder="0" value="${T || ''}"></div>
+      ${sug ? `<button class="chip" data-act="topeSug" data-v="${sug.v}" style="margin:2px 0 12px">💡 Sugerido: ${fmt0(sug.v)} · ${esc(sug.por)}</button>` : ''}
+      <button class="btn big primary" data-act="topeGuardar">Guardar</button>
+      ${T ? `<button class="btn big" data-act="topeQuitar" style="margin-top:10px">Quitar tope</button>` : ''}`);
+  },
+  sueldoGuardar: () => { const v = String($('#cfgSueldo').value || '').split(/[^\d]+/).map(Number).filter(d => d >= 1 && d <= 31).filter((d, i, a) => a.indexOf(d) === i).sort((a, b) => a - b).join(', '); mutate('saveConfig', { dias_sueldo: v }, { okMsg: v ? `💼 Sueldo los días ${v}` : 'Se medirá por mes' }); },
+  flujoCada: el => mutate('saveConfig', { flujo_cada_compra: el.dataset.v }, { okMsg: { si: 'Te aviso de cada compra con el mes en rojo', una: 'Solo te aviso la primera vez', no: 'Sin avisos de mes en rojo' }[el.dataset.v] }),
+  presupCada: el => mutate('saveConfig', { presup_cada_compra: el.dataset.v }, { okMsg: el.dataset.v === 'si' ? 'Te aviso de cada compra fuera de presupuesto' : 'Solo te aviso una vez por categoría' }),
+  topeCada: el => mutate('saveConfig', { tope_cada_compra: el.dataset.v }, { okMsg: el.dataset.v === 'si' ? 'Te aviso de cada compra fuera de tope' : 'Solo te aviso una vez al rebasarlo' }),
+  topeSug: el => { $('#cfgTope').value = el.dataset.v; },
+  topeQuitar: () => (cerrarSheet(), mutate('saveConfig', { tope_tarjetas: '' }, { okMsg: 'Tope quitado' })),
   faroCat: el => { const k = el.dataset.k; S.fCat = { key: k, label: k, cats: [k] }; irTab('movs'); },
   faroRevisar: () => abrirInbox(),
   faroPagar: el => { const c = cta(el.dataset.id); const org = S.cuentas.find(x => x.activa && x.tipo === 'debito') || S.cuentas.find(x => x.activa && x.tipo !== 'credito'); abrirMov(null, { tipo: 'transferencia', monto: el.dataset.m, cuenta: org ? org.id : '', cuenta_destino: c.id, categoria: S.cats.some(x => x.nombre === 'Pago de tarjeta') ? 'Pago de tarjeta' : '', descripcion: 'Pago ' + c.nombre }); },
