@@ -1,7 +1,7 @@
 /* Abisal · guarda la app en el iPhone para que abra al instante.
    Tus datos NO pasan por aquí: solo la interfaz (página, iconos).
    La versión cambia con cada entrega: así el iPhone nota que hay algo nuevo y se actualiza solo. */
-const CACHE = 'abisal-1729b5ae42';
+const CACHE = 'abisal-1892c3162b';
 const BASE = ['./', 'index.html', 'manifest.json', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
